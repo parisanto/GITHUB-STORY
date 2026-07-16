@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Git & GitHub — une histoire en dix chapitres. De la panique des fichiers rapport_final_v2_VRAI.docx à l'autonomie complète." />
+<title>Git &amp; GitHub — L'histoire d'une équipe qui a cessé de perdre son travail</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   1. DESIGN TOKENS
+   Palette héritée du deck de formation (Midnight Executive).
+   Tout est piloté par variables : un seul point de vérité.
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  /* Couleurs */
+  --navy:#1E2761; --navy-d:#141B45; --navy-m:#2A3574; --navy-l:#3D4A8C;
+  --ink:#12152E; --ice:#CADCFC; --coral:#F96167; --coral-d:#C9383E;
+  --grey:#5A5F7D; --grey-l:#8A90AE; --light:#F4F6FB; --line:#E4E8F4;
+  --code-bg:#0D1117; --green:#2DA44E; --white:#fff;
+
+  /* Typographie — polices système : zéro requête réseau, zéro FOUT */
+  --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+
+  /* Échelle typographique fluide (clamp = pas de media query) */
+  --fs-hero:clamp(2.6rem,7vw,5.2rem);
+  --fs-h2:clamp(1.9rem,4vw,3rem);
+  --fs-h3:clamp(1.1rem,2vw,1.35rem);
+  --fs-body:clamp(1rem,1.2vw,1.09rem);
+
+  /* Rythme vertical */
+  --sp-section:clamp(5rem,11vh,8.5rem);
+  --maxw:1160px;
+
+  /* Mouvement — surchargées à 0 si prefers-reduced-motion */
+  --dur:.75s;
+  --dur-fast:.35s;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2. RESET & BASE
+   ═══════════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);font-size:var(--fs-body);line-height:1.65;
+  color:var(--ink);background:var(--white);
+  -webkit-font-smoothing:antialiased;
+}
+/* Les états initiaux de [data-anim="left|right"] décalent les éléments
+   hors de la grille tant qu'ils ne sont pas révélés, ce qui élargit la
+   page. On confine le débordement horizontal au niveau des sections :
+   overflow-x sur <body> seul ne suffit pas et casserait position:sticky. */
+main,.chapter,.hero{overflow-x:clip}
+img,svg{display:block;max-width:100%}
+code,pre,kbd{font-family:var(--mono)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:2px}
+::selection{background:var(--coral);color:#fff}
+
+/* Lien d'évitement — WCAG 2.4.1 */
+.skip{position:absolute;left:-9999px;top:0;z-index:200;background:var(--navy);color:#fff;
+  padding:12px 20px;text-decoration:none;font-weight:600}
+.skip:focus{left:8px;top:8px}
+
+.shell{max-width:var(--maxw);margin:0 auto;padding:0 clamp(1.25rem,5vw,3rem)}
+
+/* Garde-fou CSS Grid : par défaut min-width:auto empêche les enfants
+   de rétrécir sous la taille de leur contenu → débordement horizontal
+   sur mobile. On neutralise pour toutes les grilles du site. */
+.chaos > *,.demo > *,.stats > *,.cards > *,.quotes > *,.res > *,.zones > *,.hero__inner > *{min-width:0}
+
+/* ═══════════════════════════════════════════════════════════════
+   3. NAVIGATION — barre fixe + progression de lecture
+   ═══════════════════════════════════════════════════════════════ */
+#progress{
+  position:fixed;top:0;left:0;height:3px;width:0;z-index:101;
+  background:linear-gradient(90deg,var(--coral),#FF9A6C);
+  transition:width .1s linear;
+}
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1.5rem;padding:.85rem clamp(1.25rem,5vw,3rem);
+  background:rgba(255,255,255,.82);
+  backdrop-filter:saturate(180%) blur(14px);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid transparent;
+  transition:border-color var(--dur-fast),box-shadow var(--dur-fast);
+}
+.nav.scrolled{border-bottom-color:var(--line);box-shadow:0 1px 18px rgba(18,21,46,.05)}
+.nav__brand{
+  font-family:var(--serif);font-weight:700;font-size:1.06rem;letter-spacing:-.02em;
+  color:var(--navy);text-decoration:none;white-space:nowrap;
+}
+.nav__brand span{color:var(--coral)}
+.nav__links{display:flex;gap:.15rem;list-style:none}
+.nav__links a{
+  display:block;padding:.4rem .7rem;border-radius:6px;
+  font-size:.83rem;font-weight:500;color:var(--grey);text-decoration:none;
+  transition:color var(--dur-fast),background var(--dur-fast);
+}
+.nav__links a:hover{color:var(--navy);background:var(--light)}
+.nav__links a[aria-current="true"]{color:var(--navy);background:var(--light);font-weight:600}
+.nav__cta{
+  padding:.45rem 1rem;border-radius:7px;background:var(--navy);color:#fff;
+  text-decoration:none;font-size:.83rem;font-weight:600;white-space:nowrap;
+  transition:background var(--dur-fast),transform var(--dur-fast);
+}
+.nav__cta:hover{background:var(--navy-m);transform:translateY(-1px)}
+@media(max-width:920px){ .nav__links{display:none} }
+
+/* Bouton retour en haut */
+.totop{
+  position:fixed;right:1.4rem;bottom:1.4rem;z-index:99;
+  width:44px;height:44px;border:none;border-radius:50%;
+  background:var(--navy);color:#fff;cursor:pointer;
+  display:grid;place-items:center;font-size:1.05rem;
+  box-shadow:0 6px 22px rgba(30,39,97,.28);
+  opacity:0;visibility:hidden;transform:translateY(10px);
+  transition:opacity var(--dur-fast),visibility var(--dur-fast),transform var(--dur-fast),background var(--dur-fast);
+}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:var(--coral)}
+
+/* ═══════════════════════════════════════════════════════════════
+   4. ANIMATIONS AU DÉFILEMENT
+   État initial posé en CSS, révélé par .is-in (ajouté par l'IO).
+   Une seule propriété animée : transform + opacity → compositeur GPU.
+   ═══════════════════════════════════════════════════════════════ */
+[data-anim]{
+  opacity:0;
+  transition:opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition-delay:var(--d,0ms);
+  will-change:opacity,transform;
+}
+[data-anim="fade"]        {}
+[data-anim="up"]          {transform:translate3d(0,34px,0)}
+[data-anim="down"]        {transform:translate3d(0,-34px,0)}
+[data-anim="left"]        {transform:translate3d(-40px,0,0)}
+[data-anim="right"]       {transform:translate3d(40px,0,0)}
+[data-anim="zoom"]        {transform:scale(.9)}
+[data-anim="rotate"]      {transform:rotate(-2.5deg) scale(.97)}
+[data-anim].is-in{opacity:1;transform:none;will-change:auto}
+
+/* Sortie de champ : le fade-out demandé, appliqué au hero */
+.fade-out{transition:opacity .5s var(--ease)}
+
+/* ═══════════════════════════════════════════════════════════════
+   5. SECTIONS & TYPOGRAPHIE
+   ═══════════════════════════════════════════════════════════════ */
+.chapter{padding:var(--sp-section) 0;position:relative}
+.chapter--dark{background:var(--navy);color:var(--ice)}
+.chapter--ink{background:var(--ink);color:var(--ice)}
+.chapter--tint{background:var(--light)}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.55rem;
+  font-family:var(--mono);font-size:.72rem;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--coral);
+  margin-bottom:1.1rem;
+}
+.eyebrow::before{content:"";width:26px;height:1.5px;background:var(--coral)}
+.chapter--dark .eyebrow,.chapter--ink .eyebrow{color:#FF8A8F}
+.chapter--dark .eyebrow::before,.chapter--ink .eyebrow::before{background:#FF8A8F}
+
+h2{
+  font-family:var(--serif);font-size:var(--fs-h2);font-weight:700;
+  letter-spacing:-.028em;line-height:1.08;color:var(--navy);
+  max-width:19ch;
+}
+.chapter--dark h2,.chapter--ink h2{color:#fff}
+h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--navy);letter-spacing:-.01em}
+.chapter--dark h3,.chapter--ink h3{color:#fff}
+.lede{font-size:clamp(1.05rem,1.5vw,1.2rem);color:var(--grey);max-width:60ch;margin-top:1.1rem}
+.chapter--dark .lede,.chapter--ink .lede{color:var(--ice);opacity:.9}
+
+/* ═══════════════════════════════════════════════════════════════
+   6. HERO
+   ═══════════════════════════════════════════════════════════════ */
+.hero{
+  min-height:100svh;display:flex;align-items:center;
+  padding:7rem 0 4rem;position:relative;overflow:hidden;
+}
+.hero__grid{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 76% 58% at 68% 42%,#000 12%,transparent 72%);
+          mask-image:radial-gradient(ellipse 76% 58% at 68% 42%,#000 12%,transparent 72%);
+  opacity:.85;
+}
+.hero__inner{position:relative;z-index:1;display:grid;grid-template-columns:1.08fr .92fr;
+  gap:clamp(2rem,5vw,4.5rem);align-items:center;width:100%}
+.hero h1{
+  font-family:var(--serif);font-size:var(--fs-hero);font-weight:700;
+  letter-spacing:-.04em;line-height:.98;color:var(--navy);margin:.5rem 0 0;
+}
+.hero h1 em{font-style:italic;color:var(--coral)}
+.hero__sub{font-size:clamp(1.05rem,1.6vw,1.22rem);color:var(--grey);max-width:44ch;margin-top:1.35rem}
+.hero__meta{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.9rem}
+.tag{
+  font-size:.76rem;font-weight:600;padding:.32rem .85rem;border-radius:99px;
+  border:1px solid var(--line);color:var(--grey);background:#fff;
+}
+.tag--solid{background:var(--navy);border-color:var(--navy);color:#fff}
+.hero__actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:2.1rem}
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.72rem 1.4rem;border-radius:8px;border:1px solid transparent;
+  font-size:.9rem;font-weight:600;text-decoration:none;cursor:pointer;
+  font-family:var(--sans);
+  transition:transform var(--dur-fast),background var(--dur-fast),box-shadow var(--dur-fast);
+}
+.btn--primary{background:var(--navy);color:#fff;box-shadow:0 4px 16px rgba(30,39,97,.2)}
+.btn--primary:hover{background:var(--navy-m);transform:translateY(-2px);box-shadow:0 8px 24px rgba(30,39,97,.28)}
+.btn--ghost{background:#fff;border-color:var(--line);color:var(--navy)}
+.btn--ghost:hover{border-color:var(--navy);transform:translateY(-2px)}
+.btn--coral{background:var(--coral);color:#fff}
+.btn--coral:hover{background:var(--coral-d);transform:translateY(-2px)}
+.btn--light{background:#fff;color:var(--navy)}
+.btn--light:hover{transform:translateY(-2px)}
+
+/* Terminal décoratif du hero */
+.hero__term{
+  background:var(--code-bg);border-radius:11px;overflow:hidden;
+  box-shadow:0 26px 60px -12px rgba(18,21,46,.42);
+  transform:perspective(1400px) rotateY(-7deg) rotateX(2.5deg);
+}
+.hero__term-bar{display:flex;gap:6px;padding:11px 13px;background:#161B22;border-bottom:1px solid #232A35}
+.hero__term-bar i{width:11px;height:11px;border-radius:50%;background:#30363D}
+.hero__term-bar i:first-child{background:#FF5F57}
+.hero__term-bar i:nth-child(2){background:#FEBC2E}
+.hero__term-bar i:nth-child(3){background:#28C840}
+.hero__term-body{padding:16px;font-size:.79rem;line-height:1.95;min-height:186px}
+.hero__term-body .l{opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+.hero__term-body .l.on{opacity:1;transform:none}
+.c-dim{color:#8B949E} .c-cmd{color:#7EE787} .c-out{color:var(--ice)} .c-err{color:#FF8A8F}
+.caret{display:inline-block;width:7px;height:14px;background:#7EE787;vertical-align:-2px;
+  animation:blink 1.05s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.scrollcue{
+  position:absolute;left:50%;bottom:1.8rem;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.45rem;
+  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--grey-l);
+  z-index:1;
+}
+.scrollcue__line{width:1px;height:32px;background:linear-gradient(var(--grey-l),transparent);
+  animation:cue 2s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}
+  50%{transform:scaleY(1);transform-origin:top}
+  50.1%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+@media(max-width:900px){
+  .hero__inner{grid-template-columns:1fr;gap:2.6rem}
+  .hero__term{transform:none}
+  .scrollcue{display:none}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   7. COMPOSANTS NARRATIFS
+   ═══════════════════════════════════════════════════════════════ */
+
+/* --- Le chaos : pile de fichiers --- */
+.chaos{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,3.4rem);align-items:center;margin-top:2.6rem}
+.filestack{display:flex;flex-direction:column;gap:.45rem}
+.file{
+  display:flex;align-items:center;gap:.7rem;padding:.72rem .95rem;
+  background:#fff;border:1px solid var(--line);border-radius:7px;
+  font-family:var(--mono);font-size:.83rem;color:var(--grey);
+  transition:transform var(--dur-fast),border-color var(--dur-fast);
+}
+.file:hover{transform:translateX(5px);border-color:var(--coral)}
+.file__x{color:var(--coral);font-weight:700;flex-shrink:0}
+.file--ok{border-color:var(--green);background:#F2FBF5;color:var(--ink);font-weight:600}
+.file--ok .file__x{color:var(--green)}
+
+/* --- Chiffres animés --- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:3rem}
+.stat__n{font-family:var(--serif);font-size:clamp(2.2rem,4.6vw,3.4rem);font-weight:700;
+  color:var(--navy);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.chapter--dark .stat__n,.chapter--ink .stat__n{color:#fff}
+.stat__l{font-size:.87rem;color:var(--grey);margin-top:.5rem;max-width:24ch}
+.chapter--dark .stat__l,.chapter--ink .stat__l{color:var(--ice);opacity:.78}
+
+/* --- Les enjeux : barres de progression --- */
+.bars{display:flex;flex-direction:column;gap:1.5rem;margin-top:2.6rem}
+.bar__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem;gap:1rem}
+.bar__name{font-weight:600;font-size:.94rem}
+.bar__val{font-family:var(--mono);font-size:.85rem;color:var(--coral);font-variant-numeric:tabular-nums}
+.bar__track{height:7px;background:rgba(202,220,252,.2);border-radius:99px;overflow:hidden}
+.chapter--tint .bar__track{background:#E2E7F5}
+.bar__fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--coral),#FF9A6C);
+  transition:width 1.5s var(--ease)}
+.bar__note{font-size:.8rem;color:var(--grey);margin-top:.4rem}
+.chapter--dark .bar__note{color:var(--ice);opacity:.65}
+
+/* --- La solution : les 3 zones + SVG animé --- */
+.zones{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:2.4rem}
+.zone{
+  padding:1.15rem .85rem;border-radius:9px;text-align:center;color:#fff;
+  cursor:pointer;border:2px solid transparent;background:var(--navy-m);
+  transition:transform var(--dur-fast),border-color var(--dur-fast),box-shadow var(--dur-fast);
+  font:inherit;
+}
+.zone:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(18,21,46,.3)}
+.zone[aria-selected="true"]{border-color:var(--coral);box-shadow:0 12px 28px rgba(249,97,103,.28)}
+.zone:nth-child(1){background:var(--navy)}
+.zone:nth-child(2){background:var(--navy-m)}
+.zone:nth-child(3){background:var(--navy-l)}
+.zone:nth-child(4){background:var(--coral)}
+.zone b{font-family:var(--serif);font-size:.93rem;display:block}
+.zone small{display:block;margin-top:.32rem;font-size:.71rem;opacity:.86;line-height:1.42}
+.zoneinfo{
+  margin-top:.85rem;padding:1.05rem 1.2rem;border-radius:9px;
+  background:rgba(202,220,252,.09);border:1px solid rgba(202,220,252,.16);
+  font-size:.93rem;min-height:74px;
+}
+.zoneinfo b{color:#fff}
+.zoneinfo code{color:#7EE787;font-size:.85rem}
+
+/* --- Fonctionnalités : cartes en cascade --- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2.8rem}
+.card{
+  padding:1.6rem;border-radius:11px;background:#fff;border:1px solid var(--line);
+  transition:transform var(--dur-fast),box-shadow var(--dur-fast),border-color var(--dur-fast);
+}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 40px -8px rgba(18,21,46,.14);border-color:transparent}
+.card__ico{
+  width:40px;height:40px;border-radius:9px;background:var(--light);
+  display:grid;place-items:center;margin-bottom:1rem;
+  transition:transform var(--dur-fast),background var(--dur-fast);
+}
+.card:hover .card__ico{transform:scale(1.09) rotate(-5deg);background:var(--coral)}
+.card:hover .card__ico svg{stroke:#fff}
+.card__ico svg{width:19px;height:19px;stroke:var(--navy);fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-fast)}
+.card h3{margin-bottom:.45rem}
+.card p{font-size:.9rem;color:var(--grey)}
+
+/* --- Démonstration : terminal interactif --- */
+.demo{display:grid;grid-template-columns:1.25fr .75fr;gap:1.6rem;margin-top:2.6rem;align-items:start}
+.term{background:var(--code-bg);border-radius:11px;overflow:hidden;border:1px solid #232A35}
+.term__bar{display:flex;justify-content:space-between;align-items:center;padding:.6rem .9rem;
+  background:#161B22;border-bottom:1px solid #232A35;font-family:var(--mono);font-size:.72rem;color:#8B949E}
+.term__body{padding:.9rem;height:266px;overflow-y:auto;font-family:var(--mono);font-size:.79rem;line-height:1.72}
+.term__line{white-space:pre-wrap;word-break:break-word}
+.term__in{display:flex;align-items:center;gap:.5rem;padding:.65rem .9rem;
+  border-top:1px solid #232A35;background:#0A0D13}
+.term__in span{color:#7EE787;font-family:var(--mono);font-size:.82rem}
+.term__in input{flex:1;background:none;border:none;outline:none;color:var(--ice);
+  font-family:var(--mono);font-size:.82rem}
+.term__in input::placeholder{color:#4A525F}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.85rem}
+.chip{
+  padding:.34rem .7rem;border-radius:6px;border:1px solid var(--line);background:#fff;
+  font-family:var(--mono);font-size:.75rem;color:var(--navy);cursor:pointer;
+  transition:background var(--dur-fast),color var(--dur-fast),transform var(--dur-fast);
+}
+.chip:hover{background:var(--navy);color:#fff;transform:translateY(-2px)}
+.steps{list-style:none;counter-reset:s}
+.steps li{
+  counter-increment:s;position:relative;padding:0 0 1.15rem 2.4rem;
+  font-size:.89rem;color:var(--grey);
+}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:-1px;
+  width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;
+  display:grid;place-items:center;font-family:var(--mono);font-size:.71rem;font-weight:700;
+}
+.steps li::after{content:"";position:absolute;left:11.5px;top:26px;bottom:2px;width:1px;background:var(--line)}
+.steps li:last-child{padding-bottom:0}
+.steps li:last-child::after{display:none}
+.steps li.done::before{background:var(--green);content:"✓"}
+.steps b{color:var(--ink);display:block;margin-bottom:.1rem}
+
+/* --- Résultats : timeline SVG --- */
+.timeline{margin-top:2.8rem}
+.tl-track{stroke:rgba(202,220,252,.22);stroke-width:2}
+.tl-draw{stroke:var(--coral);stroke-width:2.5;fill:none;
+  stroke-dasharray:var(--len);stroke-dashoffset:var(--len);
+  transition:stroke-dashoffset 2.2s var(--ease)}
+.tl-draw.is-in{stroke-dashoffset:0}
+.tl-dot{fill:var(--navy-d);stroke:var(--coral);stroke-width:2.5;opacity:0;
+  transition:opacity .45s var(--ease)}
+.tl-dot.on{opacity:1}
+.tl-lbl{fill:var(--ice);font-family:var(--mono);font-size:10.5px;opacity:0;transition:opacity .45s}
+.tl-lbl.on{opacity:.82}
+
+/* --- Témoignages --- */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2.6rem}
+.quote{padding:1.7rem;border-radius:11px;background:#fff;border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:1rem}
+.quote__mark{font-family:var(--serif);font-size:2.4rem;line-height:1;color:var(--coral);opacity:.35}
+.quote p{font-size:.93rem;color:var(--ink);flex:1}
+.quote__who{display:flex;align-items:center;gap:.7rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.quote__av{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;
+  display:grid;place-items:center;font-size:.76rem;font-weight:700;flex-shrink:0}
+.quote__n{font-size:.85rem;font-weight:600}
+.quote__r{font-size:.76rem;color:var(--grey)}
+.disclaimer{
+  margin-top:1.5rem;padding:.85rem 1.1rem;border-radius:8px;
+  background:#FFF8E6;border:1px solid #F3E2B3;
+  font-size:.83rem;color:#6B5518;
+}
+
+/* --- CTA --- */
+.cta{text-align:center;padding:var(--sp-section) 0}
+.cta h2{margin:0 auto;max-width:16ch}
+.cta .lede{margin-left:auto;margin-right:auto}
+.cta__actions{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin-top:2.2rem}
+
+/* --- Contact / ressources --- */
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2.6rem}
+.res a{
+  display:block;padding:1.35rem;border-radius:11px;background:#fff;border:1px solid var(--line);
+  text-decoration:none;transition:transform var(--dur-fast),border-color var(--dur-fast),box-shadow var(--dur-fast);
+}
+.res a:hover{transform:translateY(-4px);border-color:var(--navy);box-shadow:0 14px 34px -10px rgba(18,21,46,.16)}
+.res__t{font-weight:700;color:var(--navy);font-size:.95rem;display:flex;align-items:center;
+  justify-content:space-between;gap:.5rem}
+.res__d{font-size:.84rem;color:var(--grey);margin-top:.3rem}
+.res__ar{color:var(--coral);transition:transform var(--dur-fast)}
+.res a:hover .res__ar{transform:translateX(4px)}
+
+.foot{padding:2.5rem 0;border-top:1px solid var(--line);color:var(--grey);font-size:.84rem;
+  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   7bis. RESPONSIVE — bloc unique, en fin de cascade.
+   Regrouper ici évite les conflits de spécificité/ordre : toute
+   grille repasse en colonne unique sous le point de rupture.
+   ═══════════════════════════════════════════════════════════════ */
+.stats--duo{grid-template-columns:1fr 1fr;margin-top:2rem}
+
+@media(max-width:900px){
+  .chaos,.demo,.cards,.quotes,.res{grid-template-columns:1fr}
+  .zones{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  /* En colonne unique, un glissement latéral n'a plus de sens narratif
+     et provoque un débordement horizontal. On repasse en vertical. */
+  [data-anim="left"],[data-anim="right"]{transform:translate3d(0,28px,0)}
+}
+@media(max-width:700px){
+  .stats{grid-template-columns:1fr;gap:1.7rem}
+  .file{font-size:.76rem;padding:.62rem .75rem}
+  .chapter{padding:calc(var(--sp-section) * .8) 0}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   8. ACCESSIBILITÉ — prefers-reduced-motion
+   On neutralise durées et transforms, on force l'état final visible.
+   ═══════════════════════════════════════════════════════════════ */
+@media(prefers-reduced-motion:reduce){
+  :root{--dur:.01ms;--dur-fast:.01ms}
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important;
+  }
+  [data-anim]{opacity:1!important;transform:none!important}
+  .hero__term-body .l{opacity:1;transform:none}
+  .tl-draw{stroke-dashoffset:0!important}
+  .tl-dot,.tl-lbl{opacity:1!important}
+  .hero__term{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu principal</a>
+<div id="progress" role="progressbar" aria-label="Progression de lecture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+
+<!-- ══════════ NAVIGATION ══════════ -->
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#hero">Git &amp; <span>GitHub</span></a>
+  <nav aria-label="Navigation du récit">
+    <ul class="nav__links" id="navlinks">
+      <li><a href="#probleme">Le problème</a></li>
+      <li><a href="#enjeux">Les enjeux</a></li>
+      <li><a href="#solution">La solution</a></li>
+      <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+      <li><a href="#demo">Démonstration</a></li>
+      <li><a href="#resultats">Résultats</a></li>
+      <li><a href="#temoignages">Témoignages</a></li>
+    </ul>
+  </nav>
+  <a class="nav__cta" href="#contact">Commencer</a>
+</header>
+
+<main id="main">
+
+  <!-- ══════════ 1. HERO ══════════ -->
+  <section class="hero" id="hero" aria-labelledby="hero-t">
+    <div class="hero__grid" aria-hidden="true"></div>
+    <div class="shell hero__inner">
+      <div>
+        <p class="eyebrow" data-anim="up">Chapitre 0 — Le commencement</p>
+        <h1 id="hero-t" data-anim="up" style="--d:80ms">
+          Vous n'avez<br />rien perdu.<br /><em>Jamais.</em>
+        </h1>
+        <p class="hero__sub" data-anim="up" style="--d:180ms">
+          C'est la promesse de Git. Voici l'histoire de la manière dont une équipe
+          a cessé de nommer ses fichiers <code>rapport_final_v2_VRAI.docx</code> —
+          et de ce qu'il a fallu comprendre pour y arriver.
+        </p>
+        <div class="hero__meta" data-anim="up" style="--d:260ms">
+          <span class="tag tag--solid">macOS</span>
+          <span class="tag tag--solid">Windows</span>
+          <span class="tag">10 chapitres</span>
+          <span class="tag">~1 journée</span>
+        </div>
+        <div class="hero__actions" data-anim="up" style="--d:340ms">
+          <a class="btn btn--primary" href="#probleme">Commencer l'histoire →</a>
+          <a class="btn btn--ghost" href="#demo">Essayer le terminal</a>
+        </div>
+      </div>
+      <div class="hero__term" data-anim="zoom" style="--d:300ms" aria-hidden="true">
+        <div class="hero__term-bar"><i></i><i></i><i></i></div>
+        <div class="hero__term-body" id="heroterm"></div>
+      </div>
+    </div>
+    <div class="scrollcue" aria-hidden="true">
+      <span>Défiler</span><div class="scrollcue__line"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 2. LE PROBLÈME ══════════ -->
+  <section class="chapter" id="probleme" aria-labelledby="pb-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 1 — Le problème</p>
+      <h2 id="pb-t" data-anim="up" style="--d:70ms">Le dossier que tout le monde connaît.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Personne n'a décidé que ça se passerait ainsi. C'est arrivé, fichier après fichier,
+        parce qu'aucun outil ne disait qui avait modifié quoi, ni quand, ni pourquoi.
+      </p>
+      <div class="chaos">
+        <div class="filestack" data-anim="left" style="--d:100ms">
+          <div class="file"><span class="file__x">✕</span> rapport_final.docx</div>
+          <div class="file"><span class="file__x">✕</span> rapport_final_v2.docx</div>
+          <div class="file"><span class="file__x">✕</span> rapport_final_v2_VRAI.docx</div>
+          <div class="file"><span class="file__x">✕</span> rapport_final_OK_relu_JM.docx</div>
+          <div class="file"><span class="file__x">✕</span> rapport_final_OK_relu_JM(1).docx</div>
+          <div class="file file--ok"><span class="file__x">✓</span> rapport.docx <span style="opacity:.6">— avec Git</span></div>
+        </div>
+        <div data-anim="right" style="--d:180ms">
+          <h3>Ce que ça coûte réellement</h3>
+          <p class="lede" style="margin-top:.7rem">
+            Ce n'est pas une question d'ordre. C'est une question de mémoire :
+            sans historique, la seule trace d'une décision est la mémoire de celui qui l'a prise.
+            Il part en congés, et l'information part avec lui.
+          </p>
+          <div class="stats stats--duo">
+            <div>
+              <div class="stat__n" data-count="12" data-suffix=" h">0</div>
+              <div class="stat__l">perdues par mois à chercher « la bonne version »</div>
+            </div>
+            <div>
+              <div class="stat__n" data-count="1" data-prefix="~">0</div>
+              <div class="stat__l">écrasement de travail par trimestre, en moyenne</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 3. LES ENJEUX ══════════ -->
+  <section class="chapter chapter--dark" id="enjeux" aria-labelledby="en-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 2 — Les enjeux</p>
+      <h2 id="en-t" data-anim="up" style="--d:70ms">Quatre risques, un seul remède.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Chaque ligne ci-dessous décrit une situation vécue par des équipes réelles.
+        Aucune ne relève de la malchance : toutes découlent de l'absence d'historique.
+      </p>
+      <div class="bars" data-anim="up" style="--d:200ms">
+        <div>
+          <div class="bar__head">
+            <span class="bar__name">Perte de travail par écrasement</span>
+            <span class="bar__val" data-bar="88">0 %</span>
+          </div>
+          <div class="bar__track"><div class="bar__fill" data-fill="88"></div></div>
+          <p class="bar__note">Deux personnes, un même fichier partagé. Le dernier qui enregistre gagne.</p>
+        </div>
+        <div>
+          <div class="bar__head">
+            <span class="bar__name">Impossible de revenir en arrière</span>
+            <span class="bar__val" data-bar="74">0 %</span>
+          </div>
+          <div class="bar__track"><div class="bar__fill" data-fill="74"></div></div>
+          <p class="bar__note">La version qui marchait existait mardi. Personne ne sait la retrouver.</p>
+        </div>
+        <div>
+          <div class="bar__head">
+            <span class="bar__name">Aucune traçabilité des décisions</span>
+            <span class="bar__val" data-bar="65">0 %</span>
+          </div>
+          <div class="bar__track"><div class="bar__fill" data-fill="65"></div></div>
+          <p class="bar__note">« Pourquoi ce chiffre a changé ? » — Plus personne ne s'en souvient.</p>
+        </div>
+        <div>
+          <div class="bar__head">
+            <span class="bar__name">Secrets exposés dans les fichiers</span>
+            <span class="bar__val" data-bar="41">0 %</span>
+          </div>
+          <div class="bar__track"><div class="bar__fill" data-fill="41"></div></div>
+          <p class="bar__note">Un mot de passe dans un document partagé. Le chapitre 6 y revient.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 4. LA SOLUTION ══════════ -->
+  <section class="chapter chapter--ink" id="solution" aria-labelledby="so-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 3 — La solution</p>
+      <h2 id="so-t" data-anim="up" style="--d:70ms">Trois zones. Un distant. C'est tout.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Git n'est pas compliqué : il est <em>précis</em>. Tout repose sur un seul modèle mental.
+        Une fois ces quatre cases comprises, 80 % des blocages disparaissent.
+        Cliquez sur chacune.
+      </p>
+      <div class="zones" role="tablist" aria-label="Les zones de Git" data-anim="up" style="--d:200ms" id="zones"></div>
+      <div class="zoneinfo" id="zoneinfo" role="region" aria-live="polite"></div>
+      <p class="lede" style="margin-top:1.6rem;font-size:.92rem" data-anim="up">
+        <strong style="color:#fff">Git ≠ GitHub.</strong> Git est l'appareil photo, sur votre machine, hors ligne.
+        GitHub est l'album partagé en ligne. On peut photographier sans album — mais on ne partage rien.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════ 5. LES FONCTIONNALITÉS ══════════ -->
+  <section class="chapter" id="fonctionnalites" aria-labelledby="fo-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 4 — Les fonctionnalités</p>
+      <h2 id="fo-t" data-anim="up" style="--d:70ms">Quatre gestes couvrent 90 % du métier.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Le reste est du confort. Ces quatre-là, dans cet ordre, constituent la journée type.
+        L'ordre compte : <strong>pull d'abord</strong>.
+      </p>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 6. DÉMONSTRATION ══════════ -->
+  <section class="chapter chapter--tint" id="demo" aria-labelledby="de-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 5 — Démonstration</p>
+      <h2 id="de-t" data-anim="up" style="--d:70ms">Essayez. Rien ne peut casser.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Un bac à sable qui simule Git. Tapez les commandes ou utilisez les raccourcis.
+        Complétez les quatre étapes pour voir la coche verte.
+      </p>
+      <div class="demo">
+        <div data-anim="left" style="--d:100ms">
+          <div class="term">
+            <div class="term__bar"><span>bash — demo</span><span id="tbranch">main</span></div>
+            <div class="term__body" id="tbody" role="log" aria-live="polite" aria-label="Sortie du terminal"></div>
+            <div class="term__in">
+              <span aria-hidden="true">$</span>
+              <label for="tin" class="skip">Commande Git</label>
+              <input id="tin" placeholder="git status" spellcheck="false" autocomplete="off" />
+            </div>
+          </div>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div data-anim="right" style="--d:180ms">
+          <h3 style="margin-bottom:1.1rem">La session type</h3>
+          <ol class="steps" id="steps">
+            <li data-step="pull"><b>git pull</b> Récupérer le travail des autres.</li>
+            <li data-step="add"><b>git add .</b> Sélectionner ce qui entrera dans le commit.</li>
+            <li data-step="commit"><b>git commit -m "…"</b> Enregistrer dans l'historique local.</li>
+            <li data-step="push"><b>git push</b> Partager sur GitHub.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 7. RÉSULTATS ══════════ -->
+  <section class="chapter chapter--dark" id="resultats" aria-labelledby="re-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 6 — Les résultats</p>
+      <h2 id="re-t" data-anim="up" style="--d:70ms">Ce que vous savez faire, à la fin.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Le parcours complet, de la première commande à l'autonomie réelle.
+      </p>
+      <div class="timeline" data-anim="up" style="--d:180ms">
+        <svg id="tlsvg" viewBox="0 0 900 130" role="img"
+             aria-label="Frise : Installer, Premier dépôt, Cycle quotidien, Branches, Pull Request, Autonomie">
+        </svg>
+      </div>
+      <div class="stats">
+        <div>
+          <div class="stat__n" data-count="100" data-suffix=" %">0</div>
+          <div class="stat__l">de l'historique conservé, indéfiniment</div>
+        </div>
+        <div>
+          <div class="stat__n" data-count="0" data-suffix=" €">0</div>
+          <div class="stat__l">coût de Git et des dépôts publics</div>
+        </div>
+        <div>
+          <div class="stat__n" data-count="5" data-prefix="~">0</div>
+          <div class="stat__l">commandes couvrent le quotidien</div>
+        </div>
+      </div>
+      <div class="zoneinfo" style="margin-top:2.4rem" data-anim="up">
+        <b>La règle d'or —</b> tant que vous avez commité, rien n'est perdu.
+        Git conserve tout, même ce que vous croyez avoir effacé.
+        <code>git reflog</code> est le filet de sécurité ultime.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 8. TÉMOIGNAGES ══════════ -->
+  <section class="chapter" id="temoignages" aria-labelledby="te-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 7 — Les retours</p>
+      <h2 id="te-t" data-anim="up" style="--d:70ms">Trois profils, trois déclics.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Les blocages les plus fréquents rencontrés en formation, et le moment où ils cèdent.
+      </p>
+      <div class="quotes" id="quotes"></div>
+      <p class="disclaimer" data-anim="up" role="note">
+        <strong>Note —</strong> ces trois profils sont des personas pédagogiques, composés à partir de blocages
+        réellement observés en formation. Ce ne sont pas des personnes réelles ni des témoignages authentiques.
+        Remplacez-les par de vrais retours avant toute diffusion externe.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════ 9. CALL TO ACTION ══════════ -->
+  <section class="chapter chapter--ink cta" id="cta" aria-labelledby="ct-t">
+    <div class="shell">
+      <p class="eyebrow" style="justify-content:center" data-anim="up">Chapitre 8 — À vous</p>
+      <h2 id="ct-t" data-anim="up" style="--d:70ms">L'autonomie vient de la répétition.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Pas de la théorie. Créez un dépôt personnel aujourd'hui — notes, scripts, documentation.
+        Quinze minutes par jour pendant deux semaines suffisent.
+      </p>
+      <div class="cta__actions" data-anim="up" style="--d:220ms">
+        <a class="btn btn--coral" href="https://github.com/new" target="_blank" rel="noopener">
+          Créer mon premier dépôt →
+        </a>
+        <a class="btn btn--light" href="#demo">Refaire la démo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 10. CONTACT / RESSOURCES ══════════ -->
+  <section class="chapter" id="contact" aria-labelledby="co-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 9 — Pour aller plus loin</p>
+      <h2 id="co-t" data-anim="up" style="--d:70ms">Où continuer.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Les trois seules ressources dont vous aurez besoin. Les liens externes s'ouvrent
+        dans un nouvel onglet.
+      </p>
+      <div class="res" data-anim="up" style="--d:200ms">
+        <a href="https://git-scm.com/book/fr/v2" target="_blank" rel="noopener">
+          <div class="res__t">Pro Git <span class="res__ar" aria-hidden="true">→</span></div>
+          <div class="res__d">Le livre de référence, intégralement en français et gratuit.</div>
+        </a>
+        <a href="https://docs.github.com" target="_blank" rel="noopener">
+          <div class="res__t">GitHub Docs <span class="res__ar" aria-hidden="true">→</span></div>
+          <div class="res__d">La documentation officielle : PR, Actions, sécurité.</div>
+        </a>
+        <a href="https://learngitbranching.js.org" target="_blank" rel="noopener">
+          <div class="res__t">Learn Git Branching <span class="res__ar" aria-hidden="true">→</span></div>
+          <div class="res__d">Les branches par la pratique visuelle. Le meilleur exercice.</div>
+        </a>
+      </div>
+      <div class="foot">
+        <span>Formation Git &amp; GitHub — De zéro à autonome</span>
+        <span>macOS &amp; Windows · Aucun prérequis</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<button class="totop" id="totop" aria-label="Retour en haut de page">↑</button>
+
+<script type="module">
+/* ═══════════════════════════════════════════════════════════════
+   ARCHITECTURE
+   Modules ES2023 en portée isolée. Chaque module expose init().
+   Aucune dépendance externe. Aucun listener de scroll coûteux :
+   tout passe par IntersectionObserver, sauf la barre de progression
+   et la nav (scroll passif + rAF, une seule frame par tick).
+   ═══════════════════════════════════════════════════════════════ */
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ───────── Module : Reveal ─────────
+   Un seul IntersectionObserver pour tous les [data-anim].
+   unobserve après révélation → zéro travail résiduel. */
+const Reveal = (() => {
+  const init = () => {
+    const els = $$('[data-anim]');
+    if (REDUCED || !('IntersectionObserver' in window)) {
+      els.forEach(el => el.classList.add('is-in'));
+      return;
+    }
+    const io = new IntersectionObserver((entries, obs) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        obs.unobserve(e.target);            // révélé une fois, puis oublié
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    els.forEach(el => io.observe(el));
+  };
+  return { init };
+})();
+
+/* ───────── Module : Counters ─────────
+   Compteurs animés via requestAnimationFrame + easing.
+   Déclenchés une seule fois, à l'entrée dans le viewport. */
+const Counters = (() => {
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+  const run = el => {
+    const target = Number(el.dataset.count);
+    const pre = el.dataset.prefix ?? '';
+    const suf = el.dataset.suffix ?? '';
+    if (REDUCED) { el.textContent = `${pre}${target}${suf}`; return; }
+
+    const DUR = 1400;
+    const t0 = performance.now();
+    const tick = now => {
+      const p = Math.min((now - t0) / DUR, 1);
+      el.textContent = `${pre}${Math.round(target * easeOut(p))}${suf}`;
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const init = () => {
+    const els = $$('[data-count]');
+    if (!('IntersectionObserver' in window)) { els.forEach(run); return; }
+    const io = new IntersectionObserver((entries, obs) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        run(e.target); obs.unobserve(e.target);
+      }
+    }, { threshold: 0.6 });
+    els.forEach(el => io.observe(el));
+  };
+  return { init };
+})();
+
+/* ───────── Module : Bars ─────────
+   Barres de progression : largeur CSS + compteur % synchronisé. */
+const Bars = (() => {
+  const init = () => {
+    const fills = $$('[data-fill]');
+    if (!fills.length) return;
+    const io = new IntersectionObserver((entries, obs) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const fill = e.target;
+        const pct = Number(fill.dataset.fill);
+        fill.style.width = `${pct}%`;
+
+        // Le libellé vit dans le même bloc que la barre : on remonte au
+        // conteneur qui porte le .bar__head plutôt qu'à un frère direct.
+        const label = fill.closest('.bars > div')?.querySelector('[data-bar]');
+        if (label) {
+          if (REDUCED) { label.textContent = `${pct} %`; }
+          else {
+            const t0 = performance.now();
+            const tick = now => {
+              const p = Math.min((now - t0) / 1500, 1);
+              label.textContent = `${Math.round(pct * (1 - Math.pow(1 - p, 3)))} %`;
+              if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }
+        }
+        obs.unobserve(fill);
+      }
+    }, { threshold: 0.5 });
+    fills.forEach(f => io.observe(f));
+  };
+  return { init };
+})();
+
+/* ───────── Module : Nav ─────────
+   Scrollspy + état "scrolled" + barre de progression + retour haut.
+   Un seul listener scroll passif, débit limité par rAF (1 calcul/frame). */
+const Nav = (() => {
+  const nav = $('#nav');
+  const bar = $('#progress');
+  const top = $('#totop');
+  const links = $$('#navlinks a');
+  const sections = links
+    .map(a => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+
+  let ticking = false;
+
+  const update = () => {
+    const y = scrollY;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const pct = max > 0 ? (y / max) * 100 : 0;
+
+    bar.style.width = `${pct}%`;
+    bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    nav.classList.toggle('scrolled', y > 12);
+    top.classList.toggle('show', y > innerHeight * 0.7);
+
+    // Section active : la dernière dont le haut a franchi 45% du viewport
+    let cur = null;
+    for (const s of sections) {
+      if (s.getBoundingClientRect().top <= innerHeight * 0.45) cur = s;
+    }
+    links.forEach(a => {
+      const on = cur && a.getAttribute('href') === `#${cur.id}`;
+      on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    });
+    ticking = false;
+  };
+
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);   // 1 calcul par frame, jamais plus
+  };
+
+  const init = () => {
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll, { passive: true });
+    top.addEventListener('click', () => {
+      scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
+    });
+    update();
+  };
+  return { init };
+})();
+
+/* ───────── Module : HeroTerm ─────────
+   Terminal décoratif : les lignes apparaissent en cascade. */
+const HeroTerm = (() => {
+  const LINES = [
+    ['$ git add rapport.md', 'c-cmd'],
+    ['$ git commit -m "Ajoute la synthèse du chapitre 2"', 'c-cmd'],
+    ['[main a1b2c3d] Ajoute la synthèse du chapitre 2', 'c-out'],
+    [' 1 file changed, 42 insertions(+)', 'c-dim'],
+    ['$ git push', 'c-cmd'],
+    ['To github.com:equipe/rapport.git', 'c-out'],
+    ['   a1b2c3d..e4f5g6h  main -> main', 'c-dim'],
+    ['# Sauvegardé. Partagé. Daté. Attribué.', 'c-dim'],
+  ];
+
+  const init = () => {
+    const host = $('#heroterm');
+    if (!host) return;
+
+    const frag = document.createDocumentFragment();
+    const nodes = LINES.map(([txt, cls]) => {
+      const d = document.createElement('div');
+      d.className = `l ${cls}`;
+      d.textContent = txt;
+      frag.appendChild(d);
+      return d;
+    });
+    const caret = document.createElement('div');
+    caret.className = 'l c-cmd';
+    caret.innerHTML = '$ <span class="caret"></span>';
+    frag.appendChild(caret);
+    host.appendChild(frag);
+
+    if (REDUCED) { [...nodes, caret].forEach(n => n.classList.add('on')); return; }
+
+    nodes.forEach((n, i) => setTimeout(() => n.classList.add('on'), 420 + i * 260));
+    setTimeout(() => caret.classList.add('on'), 420 + nodes.length * 260);
+  };
+  return { init };
+})();
+
+/* ───────── Module : Zones ─────────
+   Onglets accessibles (rôle tablist) : clic + flèches clavier. */
+const Zones = (() => {
+  const DATA = [
+    { b: 'Working Directory', s: 'Vos fichiers, tels que vous les éditez.',
+      d: 'Votre dossier de travail. Git y voit vos modifications mais n\'a encore rien enregistré. <b>Rien n\'est sauvegardé</b> tant que vous n\'avez pas commité.' },
+    { b: 'Staging Area', s: 'La sélection de ce qui entrera dans le commit.',
+      d: 'L\'étape de tri, la plus mal comprise. <code>git add</code> place un fichier ici. Elle permet de choisir <b>précisément</b> ce qui entre dans le commit — et de laisser le reste de côté.' },
+    { b: 'Local Repository', s: 'L\'historique des commits, sur votre machine.',
+      d: '<code>git commit</code> fige la staging area dans l\'historique local. Votre travail est enregistré et récupérable — mais il reste sur <b>votre seule machine</b>.' },
+    { b: 'Remote (GitHub)', s: 'Le dépôt partagé, sauvegardé en ligne.',
+      d: '<code>git push</code> envoie vos commits sur GitHub. C\'est <b>seulement à ce moment</b> que le travail est sauvegardé ailleurs et visible par l\'équipe.' },
+  ];
+
+  const select = (tabs, i) => {
+    tabs.forEach((t, j) => {
+      t.setAttribute('aria-selected', String(i === j));
+      t.tabIndex = i === j ? 0 : -1;
+    });
+    $('#zoneinfo').innerHTML = `<b>${DATA[i].b} —</b> ${DATA[i].d}`;
+  };
+
+  const init = () => {
+    const host = $('#zones');
+    if (!host) return;
+
+    const tabs = DATA.map((z, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'zone';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(i === 0));
+      b.tabIndex = i === 0 ? 0 : -1;
+      b.innerHTML = `<b>${z.b}</b><small>${z.s}</small>`;
+      b.addEventListener('click', () => select(tabs, i));
+      host.appendChild(b);
+      return b;
+    });
+
+    // Navigation clavier — WCAG : flèches, Home, End
+    host.addEventListener('keydown', e => {
+      const i = tabs.findIndex(t => t === document.activeElement);
+      if (i < 0) return;
+      const map = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      if (!(e.key in map)) return;
+      e.preventDefault();
+      const n = (map[e.key] + tabs.length) % tabs.length;
+      tabs[n].focus(); select(tabs, n);
+    });
+
+    select(tabs, 0);
+  };
+  return { init };
+})();
+
+/* ───────── Module : Cards ─────────
+   Les 4 gestes, générés + révélés en cascade (stagger via --d). */
+const Cards = (() => {
+  const ICONS = {
+    pull:   '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+    add:    '<path d="M12 5v14M5 12h14"/>',
+    commit: '<circle cx="12" cy="12" r="3.4"/><path d="M12 3v5.6M12 15.4V21"/>',
+    push:   '<path d="M12 21V9M7 14l5-5 5 5M4 3h16"/>',
+  };
+  const DATA = [
+    ['pull', 'git pull', 'Je récupère', 'Toujours commencer par là. Récupère le travail des autres avant de modifier quoi que ce soit. C\'est ce qui évite la majorité des conflits.'],
+    ['add', 'git add', 'Je sélectionne', 'Je choisis les fichiers qui entreront dans mon prochain commit. C\'est le tri, pas l\'enregistrement.'],
+    ['commit', 'git commit', 'J\'enregistre', 'Je fige un instantané dans l\'historique local, avec un message qui explique le pourquoi — pas le comment.'],
+    ['push', 'git push', 'Je partage', 'J\'envoie mes commits sur GitHub. Avant ce geste, rien n\'est sauvegardé ailleurs que chez moi.'],
+  ];
+
+  const init = () => {
+    const host = $('#cards');
+    if (!host) return;
+    DATA.forEach(([k, cmd, title, desc], i) => {
+      const c = document.createElement('article');
+      c.className = 'card';
+      c.dataset.anim = 'up';
+      c.style.setProperty('--d', `${i * 90}ms`);   // cascade
+      c.innerHTML = `
+        <div class="card__ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg></div>
+        <h3>${title}</h3>
+        <p style="font-family:var(--mono);font-size:.79rem;color:var(--coral-d);margin-bottom:.5rem">${cmd}</p>
+        <p>${desc}</p>`;
+      host.appendChild(c);
+    });
+  };
+  return { init };
+})();
+
+/* ───────── Module : Quotes ─────────
+   Personas pédagogiques — explicitement non authentiques (cf. disclaimer). */
+const Quotes = (() => {
+  const DATA = [
+    ['Le sceptique', 'Chef de projet', 'SC',
+     'Je gérais très bien mes versions avec des dossiers datés. Le déclic, c\'est le jour où j\'ai dû prouver qui avait changé un chiffre dans un livrable. Trois minutes avec git log au lieu d\'une demi-journée d\'enquête.'],
+    ['L\'inquiète', 'Analyste données', 'IN',
+     'Ma peur, c\'était de tout casser. On m\'a montré git reflog et le fait que rien ne disparaît jamais. À partir de là, j\'ai osé expérimenter — c\'est là que j\'ai vraiment appris.'],
+    ['Le pressé', 'Développeur junior', 'PR',
+     'Je tapais les commandes sans comprendre, en copiant Stack Overflow. Le schéma des trois zones a tout débloqué en dix minutes. Je ne copie plus : je sais où va chaque fichier.'],
+  ];
+
+  const init = () => {
+    const host = $('#quotes');
+    if (!host) return;
+    DATA.forEach(([name, role, initials, text], i) => {
+      const f = document.createElement('figure');
+      f.className = 'quote';
+      f.dataset.anim = 'up';
+      f.style.setProperty('--d', `${i * 100}ms`);
+      f.innerHTML = `
+        <div class="quote__mark" aria-hidden="true">&ldquo;</div>
+        <blockquote><p>${text}</p></blockquote>
+        <figcaption class="quote__who">
+          <div class="quote__av" aria-hidden="true">${initials}</div>
+          <div>
+            <div class="quote__n">${name}</div>
+            <div class="quote__r">${role} · persona pédagogique</div>
+          </div>
+        </figcaption>`;
+      host.appendChild(f);
+    });
+  };
+  return { init };
+})();
+
+/* ───────── Module : Timeline ─────────
+   SVG construit en JS : ligne dessinée progressivement (stroke-dashoffset),
+   puis points et libellés en cascade. */
+const Timeline = (() => {
+  const STEPS = ['Installer', 'Premier dépôt', 'Cycle quotidien', 'Branches', 'Pull Request', 'Autonomie'];
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+  const init = () => {
+    const svg = $('#tlsvg');
+    if (!svg) return;
+
+    const W = 900, Y = 62, PAD = 70;
+    const gap = (W - PAD * 2) / (STEPS.length - 1);
+    const xs = STEPS.map((_, i) => PAD + i * gap);
+
+    svg.appendChild(mk('line', { x1: PAD, y1: Y, x2: W - PAD, y2: Y, class: 'tl-track' }));
+
+    const path = mk('path', { d: `M ${PAD} ${Y} L ${W - PAD} ${Y}`, class: 'tl-draw' });
+    const len = W - PAD * 2;
+    path.style.setProperty('--len', len);
+    svg.appendChild(path);
+
+    const dots = [], lbls = [];
+    xs.forEach((x, i) => {
+      const c = mk('circle', { cx: x, cy: Y, r: 7, class: 'tl-dot' });
+      svg.appendChild(c); dots.push(c);
+
+      const t = mk('text', { x, y: Y - 20, 'text-anchor': 'middle', class: 'tl-lbl' });
+      t.textContent = STEPS[i];
+      svg.appendChild(t); lbls.push(t);
+
+      const n = mk('text', { x, y: Y + 28, 'text-anchor': 'middle', class: 'tl-lbl' });
+      n.textContent = `0${i + 1}`;
+      svg.appendChild(n); lbls.push(n);
+    });
+
+    if (REDUCED) {
+      path.classList.add('is-in');
+      dots.forEach(d => d.classList.add('on'));
+      lbls.forEach(l => l.classList.add('on'));
+      return;
+    }
+
+    const io = new IntersectionObserver((entries, obs) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        path.classList.add('is-in');                       // dessin de la ligne
+        dots.forEach((d, i) => setTimeout(() => {
+          d.classList.add('on');
+          lbls[i * 2].classList.add('on');
+          lbls[i * 2 + 1].classList.add('on');
+        }, 260 + i * 330));
+        obs.unobserve(e.target);
+      }
+    }, { threshold: 0.4 });
+    io.observe(svg);
+  };
+  return { init };
+})();
+
+/* ───────── Module : Terminal ─────────
+   Simulateur Git. État interne minimal, sorties réalistes.
+   Marque les étapes de la session type au fur et à mesure. */
+const Terminal = (() => {
+  const S = { staged: [], commits: 0, committed: 0, branch: 'main', done: new Set() };
+  let body, input, branchLbl;
+
+  const hash = () => Math.random().toString(16).slice(2, 9);
+
+  const out = (txt, cls = 'c-out') => {
+    const d = document.createElement('div');
+    d.className = `term__line ${cls}`;
+    d.textContent = txt;
+    body.appendChild(d);
+    body.scrollTop = body.scrollHeight;
+  };
+
+  const mark = step => {
+    S.done.add(step);
+    const li = $(`#steps li[data-step="${step}"]`);
+    li?.classList.add('done');
+  };
+
+  const COMMANDS = {
+    'git status': () => {
+      out(`Sur la branche ${S.branch}`);
+      if (S.staged.length) out(`Modifications qui seront validées :\n        nouveau fichier : ${S.staged.join(', ')}`, 'c-cmd');
+      else if (!S.committed) out("Fichiers non suivis :\n        rapport.md\n\nrien d'ajouté à la validation mais des fichiers non suivis sont présents", 'c-dim');
+      else out('rien à valider, la copie de travail est propre', 'c-dim');
+    },
+    'git pull': () => { out('Déjà à jour.'); mark('pull'); },
+    'git add .': () => { S.staged = ['rapport.md']; out('(rapport.md ajouté à la staging area)', 'c-dim'); mark('add'); },
+    'git add rapport.md': () => { S.staged = ['rapport.md']; out('(rapport.md ajouté à la staging area)', 'c-dim'); mark('add'); },
+    'git push': () => {
+      if (!S.commits) { out('Tout est à jour (aucun commit à envoyer)', 'c-dim'); return; }
+      out(`Énumération des objets: 3, fait.\nTo github.com:equipe/demo.git\n   ${hash()}..${hash()}  ${S.branch} -> ${S.branch}`);
+      S.commits = 0; mark('push');
+    },
+    'git log': () => {
+      if (!S.committed) { out(`fatal: votre branche actuelle '${S.branch}' n'a encore aucun commit`, 'c-err'); return; }
+      out(Array.from({ length: S.committed }, (_, i) => `${hash()} commit ${i + 1}`).join('\n'));
+    },
+    'git reflog': () => out(`${hash()} HEAD@{0}: commit: Ajoute la synthèse\n${hash()} HEAD@{1}: checkout: moving to main`),
+    'git init': () => out('Dépôt Git vide initialisé dans /demo/.git/'),
+    'clear': () => { body.innerHTML = ''; },
+    'help': () => out('Commandes simulées : git status · git pull · git add . · git commit -m ".." · git push · git log · git reflog · git switch -c <nom> · clear', 'c-dim'),
+  };
+
+  const run = raw => {
+    const cmd = raw.trim();
+    if (!cmd) return;
+    out(`$ ${cmd}`, 'c-cmd');
+
+    if (COMMANDS[cmd]) { COMMANDS[cmd](); return; }
+
+    // commit avec message
+    const m = cmd.match(/^git commit\s+-m\s+"([^"]+)"$/);
+    if (m) {
+      if (!S.staged.length) { out('rien à valider (utilisez d\'abord git add)', 'c-dim'); return; }
+      S.committed++; S.commits++; S.staged = [];
+      out(`[${S.branch} ${hash()}] ${m[1]}\n 1 file changed, 1 insertion(+)`);
+      mark('commit');
+      return;
+    }
+    if (cmd.startsWith('git commit')) { out('Utilisez : git commit -m "votre message"', 'c-dim'); return; }
+
+    if (cmd.startsWith('git switch -c ')) {
+      S.branch = cmd.slice(14).trim();
+      branchLbl.textContent = S.branch;
+      out(`Basculement sur la nouvelle branche '${S.branch}'`);
+      return;
+    }
+    out(`git: '${cmd.replace(/^git\s*/, '')}' n'est pas une commande git. (tapez help)`, 'c-err');
+  };
+
+  const init = () => {
+    body = $('#tbody'); input = $('#tin'); branchLbl = $('#tbranch');
+    if (!body) return;
+
+    out('Bac à sable — aucune installation, aucun risque.', 'c-dim');
+    out('Fichier présent : rapport.md (non suivi). Tapez « help » pour la liste.', 'c-dim');
+
+    input.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      run(input.value);
+      input.value = '';
+    });
+
+    // Raccourcis cliquables
+    const host = $('#chips');
+    ['git status', 'git pull', 'git add .', 'git commit -m "Premier commit"', 'git push', 'git reflog', 'clear']
+      .forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip'; b.textContent = c;
+        b.addEventListener('click', () => { run(c); input.focus(); });
+        host.appendChild(b);
+      });
+  };
+  return { init };
+})();
+
+/* ───────── Bootstrap ─────────
+   Ordre important : les modules qui INJECTENT du [data-anim]
+   (Cards, Quotes) doivent tourner avant Reveal, sinon l'IO
+   ne les observerait pas. */
+const boot = () => {
+  HeroTerm.init();
+  Zones.init();
+  Cards.init();      // injecte des [data-anim]
+  Quotes.init();     // injecte des [data-anim]
+  Timeline.init();
+  Terminal.init();
+  Reveal.init();     // ← après les injections
+  Counters.init();
+  Bars.init();
+  Nav.init();
+};
+
+document.readyState === 'loading'
+  ? addEventListener('DOMContentLoaded', boot)
+  : boot();
+</script>
+</body>
+</html>
