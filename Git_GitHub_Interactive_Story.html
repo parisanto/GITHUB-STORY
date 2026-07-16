@@ -453,6 +453,128 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   7ter. COMPOSANTS DE CONTENU (repris du deck de formation)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* --- Bloc de code réutilisable --- */
+.codeblock{background:var(--code-bg);border-radius:9px;overflow:hidden;margin:.9rem 0;border:1px solid #232A35}
+.codeblock__bar{display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem .8rem;background:#161B22;border-bottom:1px solid #232A35}
+.codeblock__lbl{font-family:var(--mono);font-size:.7rem;color:#8B949E}
+.codeblock__copy{background:none;border:1px solid #30363D;color:#8B949E;font-size:.66rem;
+  padding:.2rem .6rem;border-radius:4px;cursor:pointer;font-family:var(--sans)}
+.codeblock__copy:hover{color:#fff;border-color:#8B949E}
+.codeblock__copy.ok{color:var(--green);border-color:var(--green)}
+.codeblock pre{padding:.8rem;font-size:.76rem;line-height:1.75;overflow-x:auto}
+
+/* --- Onglets OS (macOS / Windows) --- */
+.ostabs{display:inline-flex;gap:.2rem;padding:.22rem;background:var(--light);
+  border-radius:8px;margin-bottom:1.1rem;border:1px solid var(--line)}
+.chapter--dark .ostabs,.chapter--ink .ostabs{background:rgba(202,220,252,.08);border-color:rgba(202,220,252,.14)}
+.ostab{padding:.4rem 1.05rem;border:none;border-radius:6px;background:none;cursor:pointer;
+  font-family:var(--sans);font-size:.82rem;font-weight:600;color:var(--grey);
+  transition:background var(--dur-fast),color var(--dur-fast)}
+.ostab[aria-selected="true"]{background:var(--navy);color:#fff}
+.chapter--dark .ostab,.chapter--ink .ostab{color:var(--ice)}
+.chapter--dark .ostab[aria-selected="true"],.chapter--ink .ostab[aria-selected="true"]{background:var(--coral);color:#fff}
+
+/* --- Cycle de vie d'un fichier --- */
+.lifecycle{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1.6rem 0 .8rem}
+.lc{padding:1rem .8rem;border-radius:8px;text-align:center;color:#fff;position:relative}
+.lc:nth-child(1){background:#9AA1C4} .lc:nth-child(2){background:var(--coral)}
+.lc:nth-child(3){background:var(--navy-l)} .lc:nth-child(4){background:var(--green)}
+.lc b{font-family:var(--serif);font-size:.92rem;display:block}
+.lc small{display:block;margin-top:.3rem;font-size:.7rem;opacity:.9;line-height:1.4}
+.lc__ar{position:absolute;right:-.42rem;top:50%;transform:translateY(-50%);z-index:2;
+  color:var(--grey-l);font-size:.8rem}
+.lc:last-child .lc__ar{display:none}
+
+/* --- Encart conseil du formateur (issu des notes du deck) --- */
+.tip{display:flex;gap:.85rem;padding:1rem 1.2rem;border-radius:9px;margin:1.4rem 0;
+  background:#FFF8E6;border:1px solid #F3E2B3}
+.chapter--dark .tip,.chapter--ink .tip{background:rgba(255,214,102,.09);border-color:rgba(255,214,102,.22)}
+.tip__ico{width:24px;height:24px;border-radius:50%;background:#E9B949;color:#3A2E05;
+  display:grid;place-items:center;font-size:.72rem;font-weight:700;flex-shrink:0}
+.tip__t{font-size:.88rem;color:#6B5518}
+.chapter--dark .tip__t,.chapter--ink .tip__t{color:#F0DCA8}
+.tip__t b{display:block;margin-bottom:.15rem}
+
+/* --- Accordéon (conflits, PR) --- */
+.acc{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:1rem;background:#fff}
+.chapter--dark .acc,.chapter--ink .acc{background:rgba(202,220,252,.05);border-color:rgba(202,220,252,.14)}
+.acc__item + .acc__item{border-top:1px solid var(--line)}
+.chapter--dark .acc__item + .acc__item{border-top-color:rgba(202,220,252,.14)}
+.acc__btn{width:100%;display:flex;align-items:center;gap:.8rem;padding:.95rem 1.1rem;
+  background:none;border:none;cursor:pointer;text-align:left;font-family:var(--sans);
+  font-size:.92rem;font-weight:600;color:var(--navy)}
+.chapter--dark .acc__btn,.chapter--ink .acc__btn{color:#fff}
+.acc__btn:hover{background:var(--light)}
+.chapter--dark .acc__btn:hover{background:rgba(202,220,252,.06)}
+.acc__n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;
+  display:grid;place-items:center;font-family:var(--mono);font-size:.7rem;flex-shrink:0}
+.chapter--dark .acc__n{background:var(--coral)}
+.acc__chev{margin-left:auto;transition:transform var(--dur-fast);color:var(--grey)}
+.acc__btn[aria-expanded="true"] .acc__chev{transform:rotate(180deg)}
+.acc__panel{display:none;padding:0 1.1rem 1.1rem 3.7rem;font-size:.9rem;color:var(--grey)}
+.acc__panel.open{display:block}
+.chapter--dark .acc__panel{color:var(--ice)}
+
+/* --- Aide-mémoire --- */
+.cheat{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.8rem}
+.cheat__col{border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.cheat__h{padding:.6rem .9rem;font-weight:700;font-size:.84rem;color:#fff}
+.cheat__b{background:var(--code-bg);padding:.8rem .9rem}
+.cheat__b div{font-family:var(--mono);font-size:.72rem;line-height:1.85;color:var(--ice)}
+@media(max-width:900px){.cheat{grid-template-columns:1fr}}
+
+/* --- Mémo de survie --- */
+.survie{width:100%;border-collapse:collapse;margin-top:1.4rem;font-size:.88rem}
+.survie td{padding:.7rem .9rem;border-bottom:1px solid rgba(202,220,252,.14);vertical-align:middle}
+.survie tr:last-child td{border-bottom:none}
+.survie td:first-child{color:var(--ice);width:44%}
+.survie code{font-family:var(--mono);font-size:.78rem;color:#7EE787}
+@media(max-width:700px){
+  .survie,.survie tbody,.survie tr,.survie td{display:block;width:100%}
+  .survie tr{margin-bottom:.9rem;border-bottom:1px solid rgba(202,220,252,.14);padding-bottom:.6rem}
+  .survie td{border:none;padding:.2rem 0}
+  .survie td:first-child{width:auto;font-weight:600}
+}
+
+/* --- Checklist finale --- */
+.checklist{margin-top:1.4rem;border:1px solid var(--line);border-radius:9px;padding:1.2rem;background:#fff}
+.chapter--ink .checklist{background:rgba(202,220,252,.05);border-color:rgba(202,220,252,.14)}
+.ck{display:flex;align-items:flex-start;gap:.7rem;padding:.55rem 0;cursor:pointer;
+  border-bottom:1px solid var(--line)}
+.chapter--ink .ck{border-bottom-color:rgba(202,220,252,.1)}
+.ck:last-child{border-bottom:none}
+.ck__box{width:19px;height:19px;border:1.5px solid #B9BFD6;border-radius:4px;flex-shrink:0;
+  margin-top:1px;display:grid;place-items:center;font-size:.7rem;color:#fff;
+  transition:background var(--dur-fast),border-color var(--dur-fast)}
+.ck.on .ck__box{background:var(--green);border-color:var(--green)}
+.ck.on .ck__l{opacity:.55;text-decoration:line-through}
+.ck__l{font-size:.9rem}
+.ck__count{font-family:var(--mono);font-size:.8rem;color:var(--grey)}
+
+/* --- Vocabulaire --- */
+.vocab{width:100%;border-collapse:collapse;margin-top:1.4rem;font-size:.89rem}
+.vocab th{text-align:left;padding:.6rem .8rem;background:var(--navy);color:#fff;
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.vocab td{padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+.vocab tr:nth-child(even) td{background:var(--light)}
+.vocab code{font-family:var(--mono);font-size:.79rem;color:var(--coral-d);
+  background:#FFF1F1;padding:.05rem .35rem;border-radius:3px}
+@media(max-width:700px){
+  .vocab td:first-child{white-space:nowrap}
+  .vocab{font-size:.82rem}
+}
+
+/* --- Deux colonnes générique --- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1.4rem}
+.duo > *{min-width:0}
+@media(max-width:900px){.duo{grid-template-columns:1fr}}
+@media(max-width:760px){.lifecycle{grid-template-columns:repeat(2,1fr)}.lc__ar{display:none}}
+
+/* ═══════════════════════════════════════════════════════════════
    8. ACCESSIBILITÉ — prefers-reduced-motion
    On neutralise durées et transforms, on force l'état final visible.
    ═══════════════════════════════════════════════════════════════ */
@@ -480,13 +602,15 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
   <a class="nav__brand" href="#hero">Git &amp; <span>GitHub</span></a>
   <nav aria-label="Navigation du récit">
     <ul class="nav__links" id="navlinks">
-      <li><a href="#probleme">Le problème</a></li>
-      <li><a href="#enjeux">Les enjeux</a></li>
-      <li><a href="#solution">La solution</a></li>
-      <li><a href="#fonctionnalites">Fonctionnalités</a></li>
-      <li><a href="#demo">Démonstration</a></li>
-      <li><a href="#resultats">Résultats</a></li>
-      <li><a href="#temoignages">Témoignages</a></li>
+      <li><a href="#probleme">Problème</a></li>
+      <li><a href="#solution">Solution</a></li>
+      <li><a href="#installation">Installer</a></li>
+      <li><a href="#depot">Dépôt</a></li>
+      <li><a href="#fonctionnalites">Gestes</a></li>
+      <li><a href="#branches">Branches</a></li>
+      <li><a href="#collaboration">Collaborer</a></li>
+      <li><a href="#securite">Sécurité</a></li>
+      <li><a href="#resultats">Référence</a></li>
     </ul>
   </nav>
   <a class="nav__cta" href="#contact">Commencer</a>
@@ -511,7 +635,7 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
         <div class="hero__meta" data-anim="up" style="--d:260ms">
           <span class="tag tag--solid">macOS</span>
           <span class="tag tag--solid">Windows</span>
-          <span class="tag">10 chapitres</span>
+          <span class="tag">15 chapitres</span>
           <span class="tag">~1 journée</span>
         </div>
         <div class="hero__actions" data-anim="up" style="--d:340ms">
@@ -635,22 +759,379 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
   </section>
 
   <!-- ══════════ 5. LES FONCTIONNALITÉS ══════════ -->
+  <!-- ══════════ 4bis. INSTALLATION (deck slides 8-10) ══════════ -->
+  <section class="chapter chapter--tint" id="installation" aria-labelledby="in-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 4 — Préparer le terrain</p>
+      <h2 id="in-t" data-anim="up" style="--d:70ms">Votre machine apprend à parler à GitHub.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Mac ou Windows : les mêmes gestes, deux chemins. Choisissez votre système —
+        toute la section suit votre choix.
+      </p>
+
+      <div data-anim="up" style="--d:180ms">
+        <div class="ostabs" role="tablist" aria-label="Choix du système" id="ostabs"></div>
+        <div id="osbody"></div>
+      </div>
+
+      <div class="tip" data-anim="up">
+        <div class="tip__ico" aria-hidden="true">i</div>
+        <div class="tip__t">
+          <b>Le conseil du formateur</b>
+          Faites vérifier <code>git --version</code> par chacun avant d'aller plus loin.
+          Le paramètre <code>core.autocrlf</code> est la source n°1 de frustration dans les
+          équipes mixtes Mac/Windows : ne le sautez pas.
+        </div>
+      </div>
+
+      <h3 style="margin-top:2.6rem" data-anim="up">Le compte et les outils</h3>
+      <div class="cards" id="tools"></div>
+
+      <div class="duo" data-anim="up">
+        <div class="card">
+          <h3 style="font-size:1.02rem;margin-bottom:.5rem">Terminal</h3>
+          <p style="font-size:.89rem;color:var(--grey)">
+            Universel, scriptable, identique partout, seul mode disponible sur un serveur.
+            Les messages d'erreur sont vos amis.
+            <strong style="color:var(--navy)">Recommandé pour apprendre.</strong>
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.02rem;margin-bottom:.5rem">GitHub Desktop / VS Code</h3>
+          <p style="font-size:.89rem;color:var(--grey)">
+            Visuel, rassurant, excellent pour visualiser les différences et résoudre les conflits.
+            <strong style="color:var(--coral-d)">Recommandé au quotidien.</strong>
+          </p>
+        </div>
+      </div>
+      <p class="lede" style="font-size:.9rem" data-anim="up">
+        On apprend en ligne de commande pour <em>comprendre</em>, puis chacun utilise l'outil
+        qu'il préfère. Les deux manipulent le même Git.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════ 4ter. PREMIER DÉPÔT (deck slides 12-13) ══════════ -->
+  <section class="chapter" id="depot" aria-labelledby="dp-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 5 — Le premier dépôt</p>
+      <h2 id="dp-t" data-anim="up" style="--d:70ms">Deux chemins. Un fichier à ne pas oublier.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Soit vous avez déjà des fichiers, soit vous rejoignez un projet existant.
+        Le second cas est le plus fréquent en entreprise.
+      </p>
+
+      <div class="duo">
+        <div data-anim="up">
+          <h3 style="font-size:1.05rem">A — Partir d'un dossier local</h3>
+          <div id="c-init"></div>
+        </div>
+        <div data-anim="up" style="--d:90ms">
+          <h3 style="font-size:1.05rem">B — Cloner un dépôt existant</h3>
+          <div id="c-clone"></div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:2.4rem" data-anim="up">.gitignore — dès le premier jour</h3>
+      <p class="lede" style="font-size:.94rem" data-anim="up">
+        Il liste ce que Git doit ignorer : fichiers temporaires, dépendances, secrets, gros binaires.
+        <code style="font-family:var(--mono);font-size:.84rem">.DS_Store</code> et
+        <code style="font-family:var(--mono);font-size:.84rem">Thumbs.db</code> sont les deux
+        pollueurs classiques des équipes mixtes. GitHub propose des modèles prêts à l'emploi.
+      </p>
+      <div id="c-ignore" data-anim="up"></div>
+
+      <h3 style="margin-top:2.4rem" data-anim="up">Le cycle de vie d'un fichier</h3>
+      <div class="lifecycle" data-anim="up">
+        <div class="lc"><b>Untracked</b><small>Git voit le fichier mais ne le suit pas.</small><span class="lc__ar" aria-hidden="true">→</span></div>
+        <div class="lc"><b>Modified</b><small>Suivi et modifié depuis le dernier commit.</small><span class="lc__ar" aria-hidden="true">→</span></div>
+        <div class="lc"><b>Staged</b><small>Sélectionné pour le prochain commit.</small><span class="lc__ar" aria-hidden="true">→</span></div>
+        <div class="lc"><b>Committed</b><small>Enregistré dans l'historique local.</small></div>
+      </div>
+
+      <div class="duo">
+        <div data-anim="up">
+          <h3 style="font-size:1.02rem">Observer, à tout moment</h3>
+          <div id="c-observe"></div>
+        </div>
+        <div data-anim="up" style="--d:90ms">
+          <h3 style="font-size:1.02rem">Corriger, sans paniquer</h3>
+          <div id="c-fix"></div>
+        </div>
+      </div>
+
+      <div class="tip" data-anim="up">
+        <div class="tip__ico" aria-hidden="true">i</div>
+        <div class="tip__t">
+          <b>Le conseil du formateur</b>
+          <code>git status</code> doit devenir un réflexe : avant chaque commande, après chaque
+          commande. Il indique presque toujours quoi faire ensuite.
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="chapter" id="fonctionnalites" aria-labelledby="fo-t">
     <div class="shell">
-      <p class="eyebrow" data-anim="up">Chapitre 4 — Les fonctionnalités</p>
+      <p class="eyebrow" data-anim="up">Chapitre 6 — Les 4 gestes</p>
       <h2 id="fo-t" data-anim="up" style="--d:70ms">Quatre gestes couvrent 90 % du métier.</h2>
       <p class="lede" data-anim="up" style="--d:140ms">
         Le reste est du confort. Ces quatre-là, dans cet ordre, constituent la journée type.
         L'ordre compte : <strong>pull d'abord</strong>.
       </p>
       <div class="cards" id="cards"></div>
+
+      <h3 style="margin-top:2.8rem" data-anim="up">Une session de travail, du début à la fin</h3>
+      <p class="lede" style="font-size:.94rem" data-anim="up">
+        La journée type, dans l'ordre. C'est la séquence à répéter jusqu'à ce qu'elle devienne un réflexe.
+      </p>
+      <div class="duo">
+        <div data-anim="up"><div id="c-session"></div></div>
+        <div data-anim="up" style="--d:90ms">
+          <h3 style="font-size:1.02rem">Anatomie d'un bon message</h3>
+          <p style="font-size:.88rem;color:var(--grey);margin-bottom:.7rem">
+            À l'impératif présent, en français ou en anglais — mais restez cohérent dans l'équipe.
+          </p>
+          <div class="codeblock">
+            <div class="codeblock__bar"><span class="codeblock__lbl">messages de commit</span></div>
+            <pre><div class="c-cmd">✓  Corrige le calcul de la TVA</div><div class="c-cmd">✓  Ajoute le module d'export CSV</div><div class="c-err">✕  maj</div><div class="c-err">✕  fix</div><div class="c-err">✕  ça marche enfin</div></pre>
+          </div>
+          <div class="card" style="margin-top:.9rem">
+            <h3 style="font-size:.98rem;margin-bottom:.5rem">Bonnes pratiques</h3>
+            <p style="font-size:.87rem;color:var(--grey)">
+              · Commits petits et fréquents : un commit = une idée.<br />
+              · Le message explique le <strong>pourquoi</strong> ; le code montre le comment.<br />
+              · Ne jamais commiter du code cassé sur <code>main</code>.<br />
+              · Pousser au moins une fois par jour : c'est votre sauvegarde.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:2.8rem" data-anim="up">Le vocabulaire indispensable</h3>
+      <table class="vocab" data-anim="up">
+        <thead><tr><th style="width:170px">Terme</th><th>Définition</th></tr></thead>
+        <tbody>
+          <tr><td><code>repository</code></td><td>Le dossier de votre projet, suivi par Git. Local ou distant.</td></tr>
+          <tr><td><code>commit</code></td><td>Un instantané daté et commenté. La brique de l'historique.</td></tr>
+          <tr><td><code>branch</code></td><td>Une ligne de travail parallèle. Par défaut : <code>main</code>.</td></tr>
+          <tr><td><code>remote</code></td><td>Le dépôt hébergé sur GitHub. Par défaut : <code>origin</code>.</td></tr>
+          <tr><td><code>clone</code></td><td>Copier un dépôt distant sur votre machine.</td></tr>
+          <tr><td><code>push / pull</code></td><td>Envoyer vers / Récupérer depuis le distant.</td></tr>
+          <tr><td><code>merge</code></td><td>Intégrer le travail d'une branche dans une autre.</td></tr>
+          <tr><td><code>pull request</code></td><td>Demande d'intégration soumise à revue. Cœur de GitHub.</td></tr>
+          <tr><td><code>conflict</code></td><td>Deux modifications sur la même ligne : arbitrage humain.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="tip" data-anim="up">
+        <div class="tip__ico" aria-hidden="true">i</div>
+        <div class="tip__t">
+          <b>Le conseil du formateur</b>
+          Faites répéter à voix haute : commit = photo, push = envoi, pull = réception.
+          Ces trois mots reviennent toute la journée.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 6bis. BRANCHES & CONFLITS (deck slides 18-19) ══════════ -->
+  <section class="chapter chapter--dark" id="branches" aria-labelledby="br-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 7 — Branches &amp; fusion</p>
+      <h2 id="br-t" data-anim="up" style="--d:70ms">Une branche = une tâche.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Travailler sans rien casser. <code style="color:#7EE787">main</code> reste toujours
+        stable et livrable ; chacun expérimente dans son coin.
+      </p>
+
+      <div class="bviz" style="background:rgba(202,220,252,.06);border-radius:9px;padding:1.4rem 1rem" data-anim="up">
+        <svg id="bsvg" viewBox="0 0 620 140" style="width:100%;height:auto"
+             role="img" aria-label="Schéma : une branche feature créée depuis main, puis fusionnée"></svg>
+        <div class="chips" style="margin-top:.9rem">
+          <button class="chip" id="b-branch" type="button">git switch -c feature/export</button>
+          <button class="chip" id="b-feat" type="button">git commit (feature)</button>
+          <button class="chip" id="b-merge" type="button">git merge</button>
+          <button class="chip" id="b-reset" type="button">Réinitialiser</button>
+        </div>
+        <p class="bstat" id="bstat" style="font-family:var(--mono);font-size:.8rem;color:var(--ice);opacity:.75;margin-top:.7rem"></p>
+      </div>
+
+      <div class="duo">
+        <div data-anim="up"><div id="c-branchcmd"></div></div>
+        <div data-anim="up" style="--d:90ms">
+          <h3 style="font-size:1.02rem">Pourquoi c'est indispensable</h3>
+          <p style="font-size:.89rem;color:var(--ice);opacity:.85;margin-top:.5rem">
+            · <code style="color:#7EE787">main</code> reste toujours stable et livrable.<br /><br />
+            · Chacun expérimente sans risque pour les autres.<br /><br />
+            · Une branche abandonnée se supprime sans trace.<br /><br />
+            · C'est le prérequis de la Pull Request.
+          </p>
+          <p style="font-size:.85rem;color:var(--ice);opacity:.7;margin-top:.9rem">
+            Convention utile : <code style="color:#7EE787">feature/</code>,
+            <code style="color:#7EE787">fix/</code>, <code style="color:#7EE787">docs/</code>.
+          </p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:2.6rem" data-anim="up">Les conflits : normal, et réparable</h3>
+      <div class="zoneinfo" data-anim="up" style="margin-bottom:1rem">
+        Un conflit survient quand deux personnes modifient la même ligne du même fichier.
+        Git ne peut pas décider : il vous demande d'arbitrer.
+        <b>Ce n'est jamais une erreur de votre part.</b>
+      </div>
+      <div class="duo">
+        <div data-anim="up">
+          <div id="c-conflict"></div>
+          <p style="font-size:.82rem;color:var(--ice);opacity:.7;font-style:italic">
+            Au-dessus de <code>=======</code> : votre version. En dessous : celle de l'autre branche.
+          </p>
+        </div>
+        <div data-anim="up" style="--d:90ms">
+          <h3 style="font-size:1.02rem;margin-bottom:.3rem">La procédure, en 4 étapes</h3>
+          <div class="acc" id="acc-conflict"></div>
+        </div>
+      </div>
+      <div class="zoneinfo" style="margin-top:1.2rem" data-anim="up">
+        <b>En cas de doute —</b> <code>git merge --abort</code> annule la fusion et vous ramène
+        à l'état d'avant. Rien n'est jamais perdu.
+      </div>
+      <div class="tip" data-anim="up">
+        <div class="tip__ico" aria-hidden="true">i</div>
+        <div class="tip__t">
+          <b>Le conseil du formateur</b>
+          Dédramatiser : provoquez volontairement un conflit en démo et résolvez-le en direct.
+          C'est le meilleur remède à la peur.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 6ter. COLLABORATION (deck slides 21-22) ══════════ -->
+  <section class="chapter" id="collaboration" aria-labelledby="cl-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 8 — Collaborer</p>
+      <h2 id="cl-t" data-anim="up" style="--d:70ms">La Pull Request : le geste central.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Six étapes, toujours les mêmes. C'est le rituel qui rend le travail d'équipe traçable.
+      </p>
+      <div class="acc" id="acc-pr" data-anim="up"></div>
+
+      <div class="tip" data-anim="up">
+        <div class="tip__ico" aria-hidden="true">?</div>
+        <div class="tip__t">
+          <b>Fork ou branche ?</b>
+          Le fork sert à copier un dépôt sur lequel vous n'avez pas les droits d'écriture
+          (open source, ou dépôt d'une autre équipe). En interne, sur un dépôt où vous êtes
+          contributeur, <strong>le fork est inutile</strong> : une branche suffit.
+        </div>
+      </div>
+
+      <h3 style="margin-top:2.4rem" data-anim="up">Les outils GitHub au quotidien</h3>
+      <div class="cards" id="ghtools"></div>
+      <div class="tip" data-anim="up">
+        <div class="tip__ico" aria-hidden="true">i</div>
+        <div class="tip__t">
+          <b>Le conseil du formateur</b>
+          La PR est aussi un outil de traçabilité : elle documente pourquoi un changement a été
+          accepté, et par qui. Le README est souvent négligé — c'est pourtant la première chose
+          que voit un nouvel arrivant.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 6quater. SÉCURITÉ (deck slides 24-25) ══════════ -->
+  <section class="chapter chapter--ink" id="securite" aria-labelledby="se-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 9 — Sécurité</p>
+      <h2 id="se-t" data-anim="up" style="--d:70ms">Un secret commité est un secret compromis.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Définitivement. C'est le chapitre le plus important de la journée — et le seul
+        dont l'erreur ne se rattrape pas avec <code>git reset</code>.
+      </p>
+
+      <h3 style="margin-top:2rem" data-anim="up">S'authentifier : HTTPS ou SSH</h3>
+      <p class="lede" style="font-size:.93rem" data-anim="up">
+        Le mot de passe GitHub n'est plus accepté depuis 2021. Deux options.
+      </p>
+      <div class="duo">
+        <div class="card dark" data-anim="up" style="background:rgba(202,220,252,.06)">
+          <h3 style="font-size:1rem;margin-bottom:.5rem">Option A — HTTPS + token</h3>
+          <p style="font-size:.87rem;color:var(--ice);opacity:.85">
+            · Settings → Developer settings → Personal access tokens<br /><br />
+            · Token à durée limitée, droits minimaux (scope <code style="color:#7EE787">repo</code>)<br /><br />
+            · Le coller comme mot de passe au premier push<br /><br />
+            · Stockage : Keychain (macOS) / Credential Manager (Windows) — automatique
+          </p>
+        </div>
+        <div data-anim="up" style="--d:90ms">
+          <h3 style="font-size:1rem;margin-bottom:.5rem">Option B — SSH (recommandé à terme)</h3>
+          <div id="c-ssh"></div>
+        </div>
+      </div>
+
+      <div class="zoneinfo" style="margin-top:1.2rem" data-anim="up">
+        <b>Règles non négociables —</b> Activer la 2FA (obligatoire pour tout compte professionnel) ·
+        La clé <b>privée</b> (sans <code>.pub</code>) ne quitte JAMAIS votre machine ·
+        Un token = une machine, une durée limitée, des droits minimaux.
+      </div>
+
+      <h3 style="margin-top:2.6rem" data-anim="up">L'erreur à ne jamais commettre</h3>
+      <div class="card" data-anim="up" style="background:rgba(249,97,103,.1);border:1px solid rgba(249,97,103,.3)">
+        <p style="font-size:.92rem;color:var(--ice)">
+          Supprimer le fichier au commit suivant ne suffit <strong>pas</strong> : il reste dans
+          l'historique, accessible à quiconque a cloné le dépôt. Sur un dépôt public,
+          les robots le trouvent en quelques minutes.
+        </p>
+      </div>
+      <div class="duo">
+        <div class="card dark" data-anim="up" style="background:rgba(202,220,252,.06)">
+          <h3 style="font-size:1rem;margin-bottom:.5rem">À ne jamais mettre dans un dépôt</h3>
+          <p style="font-size:.88rem;color:var(--ice);opacity:.85">
+            ✕ Mots de passe, clés d'API, tokens<br />
+            ✕ Fichiers <code>.env</code>, <code>credentials.json</code><br />
+            ✕ Certificats et clés privées (.pem, .key)<br />
+            ✕ Données personnelles (RGPD)<br />
+            ✕ Bases de données de production
+          </p>
+        </div>
+        <div data-anim="up" style="--d:90ms">
+          <h3 style="font-size:1rem;margin-bottom:.5rem">Les bons réflexes</h3>
+          <div id="c-secret"></div>
+        </div>
+      </div>
+
+      <div class="tip" data-anim="up">
+        <div class="tip__ico" aria-hidden="true">!</div>
+        <div class="tip__t">
+          <b>Si cela arrive</b>
+          1) Révoquer immédiatement le secret exposé (le régénérer côté fournisseur) —
+          2) Prévenir votre RSSI — 3) Seulement ensuite, nettoyer l'historique.
+          <strong>La révocation prime toujours sur le nettoyage.</strong>
+          Activez le Secret Scanning et le Push Protection sur les dépôts de l'organisation.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 6quinquies. ÉCOSYSTÈME (deck slide 27) ══════════ -->
+  <section class="chapter chapter--tint" id="ecosysteme" aria-labelledby="ec-t">
+    <div class="shell">
+      <p class="eyebrow" data-anim="up">Chapitre 10 — Aller plus loin</p>
+      <h2 id="ec-t" data-anim="up" style="--d:70ms">L'écosystème qui suit.</h2>
+      <p class="lede" data-anim="up" style="--d:140ms">
+        Une fois les gestes acquis, GitHub devient une chaîne de production complète.
+        Actions est de loin le plus structurant : c'est la porte d'entrée vers le DevOps.
+      </p>
+      <div class="cards" id="eco"></div>
     </div>
   </section>
 
   <!-- ══════════ 6. DÉMONSTRATION ══════════ -->
   <section class="chapter chapter--tint" id="demo" aria-labelledby="de-t">
     <div class="shell">
-      <p class="eyebrow" data-anim="up">Chapitre 5 — Démonstration</p>
+      <p class="eyebrow" data-anim="up">Chapitre 11 — Démonstration</p>
       <h2 id="de-t" data-anim="up" style="--d:70ms">Essayez. Rien ne peut casser.</h2>
       <p class="lede" data-anim="up" style="--d:140ms">
         Un bac à sable qui simule Git. Tapez les commandes ou utilisez les raccourcis.
@@ -685,7 +1166,7 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
   <!-- ══════════ 7. RÉSULTATS ══════════ -->
   <section class="chapter chapter--dark" id="resultats" aria-labelledby="re-t">
     <div class="shell">
-      <p class="eyebrow" data-anim="up">Chapitre 6 — Les résultats</p>
+      <p class="eyebrow" data-anim="up">Chapitre 12 — Référence &amp; autonomie</p>
       <h2 id="re-t" data-anim="up" style="--d:70ms">Ce que vous savez faire, à la fin.</h2>
       <p class="lede" data-anim="up" style="--d:140ms">
         Le parcours complet, de la première commande à l'autonomie réelle.
@@ -714,13 +1195,27 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
         Git conserve tout, même ce que vous croyez avoir effacé.
         <code>git reflog</code> est le filet de sécurité ultime.
       </div>
+
+      <h3 style="margin-top:2.8rem" data-anim="up">En cas de problème : le mémo de survie</h3>
+      <table class="survie" data-anim="up">
+        <tbody id="survie"></tbody>
+      </table>
+
+      <h3 style="margin-top:2.8rem" data-anim="up">L'aide-mémoire</h3>
+      <p class="lede" style="font-size:.93rem" data-anim="up">
+        Les commandes essentielles groupées par usage. À imprimer en A4 et à garder sous la main.
+      </p>
+      <div class="cheat" id="cheat" data-anim="up"></div>
+
+      <h3 style="margin-top:2.8rem" data-anim="up">Suis-je autonome ?</h3>
+      <div class="checklist" id="checklist" data-anim="up"></div>
     </div>
   </section>
 
   <!-- ══════════ 8. TÉMOIGNAGES ══════════ -->
   <section class="chapter" id="temoignages" aria-labelledby="te-t">
     <div class="shell">
-      <p class="eyebrow" data-anim="up">Chapitre 7 — Les retours</p>
+      <p class="eyebrow" data-anim="up">Chapitre 13 — Les retours</p>
       <h2 id="te-t" data-anim="up" style="--d:70ms">Trois profils, trois déclics.</h2>
       <p class="lede" data-anim="up" style="--d:140ms">
         Les blocages les plus fréquents rencontrés en formation, et le moment où ils cèdent.
@@ -737,7 +1232,7 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
   <!-- ══════════ 9. CALL TO ACTION ══════════ -->
   <section class="chapter chapter--ink cta" id="cta" aria-labelledby="ct-t">
     <div class="shell">
-      <p class="eyebrow" style="justify-content:center" data-anim="up">Chapitre 8 — À vous</p>
+      <p class="eyebrow" style="justify-content:center" data-anim="up">Chapitre 14 — À vous</p>
       <h2 id="ct-t" data-anim="up" style="--d:70ms">L'autonomie vient de la répétition.</h2>
       <p class="lede" data-anim="up" style="--d:140ms">
         Pas de la théorie. Créez un dépôt personnel aujourd'hui — notes, scripts, documentation.
@@ -755,7 +1250,7 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
   <!-- ══════════ 10. CONTACT / RESSOURCES ══════════ -->
   <section class="chapter" id="contact" aria-labelledby="co-t">
     <div class="shell">
-      <p class="eyebrow" data-anim="up">Chapitre 9 — Pour aller plus loin</p>
+      <p class="eyebrow" data-anim="up">Chapitre 15 — Pour aller plus loin</p>
       <h2 id="co-t" data-anim="up" style="--d:70ms">Où continuer.</h2>
       <p class="lede" data-anim="up" style="--d:140ms">
         Les trois seules ressources dont vous aurez besoin. Les liens externes s'ouvrent
@@ -845,7 +1340,9 @@ const Counters = (() => {
 
   const init = () => {
     const els = $$('[data-count]');
-    if (!('IntersectionObserver' in window)) { els.forEach(run); return; }
+    // En reduced-motion, on ne dépend pas du viewport : on résout tout
+    // de suite, sinon un compteur jamais scrollé resterait à 0.
+    if (REDUCED || !('IntersectionObserver' in window)) { els.forEach(run); return; }
     const io = new IntersectionObserver((entries, obs) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
@@ -863,6 +1360,19 @@ const Bars = (() => {
   const init = () => {
     const fills = $$('[data-fill]');
     if (!fills.length) return;
+
+    // Idem Counters : en reduced-motion on pose l'état final sans attendre
+    // le viewport, sinon une barre jamais scrollée resterait vide.
+    if (REDUCED) {
+      fills.forEach(f => {
+        const pct = Number(f.dataset.fill);
+        f.style.width = `${pct}%`;
+        const l = f.closest('.bars > div')?.querySelector('[data-bar]');
+        if (l) l.textContent = `${pct} %`;
+      });
+      return;
+    }
+
     const io = new IntersectionObserver((entries, obs) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
@@ -1274,15 +1784,472 @@ const Terminal = (() => {
   return { init };
 })();
 
+/* ───────── Fabrique de blocs de code ─────────
+   Factorisée : utilisée par Install, Depot, Session, Branches, Securite. */
+const CodeBlock = (() => {
+  const hl = l => {
+    const t = l.trim();
+    const cls = t.startsWith('#') ? 'c-dim'
+              : (t.startsWith('$') || t.startsWith('>')) ? 'c-cmd'
+              : 'c-out';
+    const esc = l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<div class="${cls}">${esc}</div>`;
+  };
+
+  const make = (lines, label = 'Terminal') => {
+    const box = document.createElement('div');
+    box.className = 'codeblock';
+    box.innerHTML = `
+      <div class="codeblock__bar">
+        <span class="codeblock__lbl">${label}</span>
+        <button class="codeblock__copy" type="button">Copier</button>
+      </div>
+      <pre>${lines.map(hl).join('')}</pre>`;
+
+    box.querySelector('.codeblock__copy').addEventListener('click', e => {
+      // On copie les commandes seules : ni $ ni commentaires.
+      const clean = lines
+        .map(l => l.replace(/^\s*[$>]\s?/, ''))
+        .filter(l => l.trim() && !l.trim().startsWith('#'))
+        .join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = clean; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta);
+      const b = e.currentTarget;
+      b.textContent = '✓ Copié'; b.classList.add('ok');
+      setTimeout(() => { b.textContent = 'Copier'; b.classList.remove('ok'); }, 1400);
+    });
+    return box;
+  };
+
+  const mount = (sel, lines, label) => {
+    const host = document.querySelector(sel);
+    if (host) { host.innerHTML = ''; host.appendChild(make(lines, label)); }
+  };
+  return { make, mount };
+})();
+
+/* ───────── Module : Install (deck slides 8-10) ─────────
+   Onglets macOS/Windows : tout le bloc bascule d'un coup. */
+const Install = (() => {
+  const OS = {
+    macOS: {
+      steps: [
+        ['Ouvrir le Terminal', 'Cmd + Espace → taper « Terminal » → Entrée. C\'est votre outil principal : gardez-le ouvert.'],
+        ['Installer Homebrew', 'Le gestionnaire de paquets de référence sur Mac. Une ligne à coller depuis brew.sh.'],
+      ],
+      code: ['$ git --version', '# Si absent, macOS propose l\'installation', '', '$ brew install git', '$ brew install --cask github'],
+      cfg: ['$ git config --global user.name "Prénom Nom"', '$ git config --global user.email "vous@exemple.fr"',
+            '$ git config --global init.defaultBranch main', '$ git config --global core.autocrlf input', '$ git config --list   # vérifier'],
+      note: 'Alternative sans Homebrew : xcode-select --install — Git est inclus dans les Xcode Command Line Tools.',
+    },
+    Windows: {
+      steps: [
+        ['Installer Git for Windows', 'Télécharger sur git-scm.com. Fournit Git Bash, un terminal identique à celui du Mac.'],
+        ['Choisir son terminal', 'Git Bash (conseillé, mêmes commandes que Mac), PowerShell, ou Windows Terminal.'],
+      ],
+      code: ['# Ou via le gestionnaire intégré :', '> winget install --id Git.Git', '', '$ git --version', '# à lancer dans Git Bash'],
+      cfg: ['$ git config --global user.name "Prénom Nom"', '$ git config --global user.email "vous@exemple.fr"',
+            '$ git config --global init.defaultBranch main', '$ git config --global core.autocrlf true   # fins de ligne', '$ git config --list   # vérifier'],
+      note: 'core.autocrlf true évite les faux conflits dus aux fins de ligne CRLF / LF entre Windows et Mac. Sur Mac/Linux : input.',
+    },
+  };
+
+  let tabs = [];
+
+  const render = os => {
+    const d = OS[os];
+    const body = $('#osbody');
+    body.innerHTML = '';
+
+    const grid = document.createElement('div');
+    grid.className = 'duo';
+    grid.style.marginTop = '0';
+    d.steps.forEach(([t, p], i) => {
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.innerHTML = `<h3 style="font-size:1rem;margin-bottom:.4rem"><span class="acc__n" style="display:inline-grid;margin-right:.5rem">${i + 1}</span>${t}</h3>
+                     <p style="font-size:.88rem;color:var(--grey)">${p}</p>`;
+      grid.appendChild(c);
+    });
+    body.appendChild(grid);
+    body.appendChild(CodeBlock.make(d.code, os === 'macOS' ? 'Terminal — macOS' : 'Git Bash — Windows'));
+
+    const h = document.createElement('h3');
+    h.style.cssText = 'font-size:1.05rem;margin-top:1.6rem';
+    h.textContent = 'Configurer son identité — obligatoire, une seule fois';
+    body.appendChild(h);
+    body.appendChild(CodeBlock.make(d.cfg, 'configuration'));
+
+    const n = document.createElement('p');
+    n.className = 'lede';
+    n.style.cssText = 'font-size:.88rem;margin-top:.6rem';
+    n.textContent = d.note;
+    body.appendChild(n);
+
+    tabs.forEach(t => {
+      const on = t.dataset.os === os;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+  };
+
+  const init = () => {
+    const host = $('#ostabs');
+    if (!host) return;
+    tabs = Object.keys(OS).map(os => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ostab'; b.textContent = os;
+      b.dataset.os = os; b.setAttribute('role', 'tab');
+      b.addEventListener('click', () => render(os));
+      host.appendChild(b);
+      return b;
+    });
+    host.addEventListener('keydown', e => {
+      const i = tabs.findIndex(t => t === document.activeElement);
+      if (i < 0 || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+      e.preventDefault();
+      const n = (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[n].focus(); render(tabs[n].dataset.os);
+    });
+    render('macOS');
+
+    // Outils (slide 10)
+    const TOOLS = [
+      ['Le compte GitHub', 'github.com → Sign up. Pseudo professionnel et durable. Activer la 2FA immédiatement. Plan gratuit : dépôts publics ET privés illimités.'],
+      ['L\'éditeur : VS Code', 'Gratuit, identique Mac et Windows. Git intégré : voir les modifications en couleur. Terminal intégré (Ctrl + `). Excellent pour résoudre les conflits.'],
+      ['GitHub Desktop', 'Interface graphique officielle. Idéale pour démarrer sans le terminal. Gère l\'authentification automatiquement — mais ne dispense pas de comprendre les commandes.'],
+    ];
+    const th = $('#tools');
+    TOOLS.forEach(([t, p], i) => {
+      const c = document.createElement('article');
+      c.className = 'card'; c.dataset.anim = 'up';
+      c.style.setProperty('--d', `${i * 90}ms`);
+      c.innerHTML = `<h3>${t}</h3><p>${p}</p>`;
+      th.appendChild(c);
+    });
+  };
+  return { init };
+})();
+
+/* ───────── Module : Depot (deck slides 12-13) ───────── */
+const Depot = (() => {
+  const init = () => {
+    CodeBlock.mount('#c-init', [
+      '# 1. Aller dans le dossier', '$ cd ~/Documents/mon-projet', '',
+      '# 2. Initialiser Git', '$ git init', '',
+      '# 3. Le relier à GitHub', '$ git remote add origin \\', '    https://github.com/moi/mon-projet.git',
+    ], 'init');
+    CodeBlock.mount('#c-clone', [
+      '# 1. Copier l\'URL sur GitHub (bouton « Code »)', '',
+      '# 2. Cloner : télécharge tout l\'historique', '$ git clone https://github.com/org/projet.git', '',
+      '# 3. Entrer dans le dossier créé', '$ cd projet', '',
+      '# Le remote « origin » est déjà configuré.',
+    ], 'clone');
+    CodeBlock.mount('#c-ignore', [
+      '.DS_Store        # macOS', 'Thumbs.db        # Windows',
+      'node_modules/    # dépendances', '.env             # secrets !',
+    ], '.gitignore');
+    CodeBlock.mount('#c-observe', [
+      '$ git status        # où en suis-je ? (le réflexe)',
+      '$ git diff          # ce que j\'ai modifié, ligne à ligne',
+      '$ git diff --staged # ce qui est prêt à être commité',
+      '$ git log --oneline # l\'historique, une ligne par commit',
+      '$ git log --graph --oneline --all',
+      '$ git show <hash>   # le détail d\'un commit',
+    ], 'observer');
+    CodeBlock.mount('#c-fix', [
+      '# Annuler des modifs non commitées', '$ git restore <fichier>', '',
+      '# Retirer du staging (garder les modifs)', '$ git restore --staged <fichier>', '',
+      '# Corriger le dernier commit', '$ git commit --amend',
+    ], 'corriger');
+    CodeBlock.mount('#c-session', [
+      '# ─── J\'arrive le matin ───────────────',
+      '$ git status              # état des lieux',
+      '$ git pull                # je récupère le travail des autres', '',
+      '# ─── Je travaille ────────────────────',
+      '# ... j\'édite mes fichiers dans VS Code ...',
+      '$ git status              # que s\'est-il passé ?',
+      '$ git diff                # que contient ma modification ?', '',
+      '# ─── J\'enregistre ────────────────────',
+      '$ git add rapport.md      # un fichier précis',
+      '$ git add .               # tout le dossier courant',
+      '$ git commit -m "Ajoute la synthèse du chapitre 2"', '',
+      '# ─── Je partage ──────────────────────',
+      '$ git push                # envoi vers GitHub', '',
+      '# ─── Je vérifie ──────────────────────',
+      '$ git log --oneline -5    # mes 5 derniers commits',
+    ], 'session type');
+  };
+  return { init };
+})();
+
+/* ───────── Module : Branches (deck slides 18-19) ─────────
+   Schéma SVG construit pas à pas par l'utilisateur. */
+const Branches = (() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  let S = { main: [70, 150], feat: [], merged: false, on: 'main' };
+
+  const draw = () => {
+    const svg = $('#bsvg');
+    if (!svg) return;
+    svg.innerHTML = '';
+    const MY = 100, FY = 42;
+    const all = [...S.main, ...S.feat];
+    const maxX = Math.max(560, Math.max(...all) + 60);
+    svg.setAttribute('viewBox', `0 0 ${maxX} 140`);
+
+    svg.appendChild(mk('line', { x1: 40, y1: MY, x2: maxX - 20, y2: MY, stroke: '#CADCFC', 'stroke-opacity': .3, 'stroke-width': 3 }));
+    const ml = mk('text', { x: 40, y: MY + 24, fill: '#CADCFC', 'font-size': 11, 'font-weight': 700, 'font-family': 'monospace' });
+    ml.textContent = 'main'; svg.appendChild(ml);
+
+    if (S.feat.length) {
+      const bp = 150, f0 = S.feat[0];
+      svg.appendChild(mk('path', { d: `M ${bp} ${MY} C ${bp + 30} ${MY}, ${f0 - 30} ${FY}, ${f0} ${FY}`, stroke: '#F96167', 'stroke-width': 2.5, fill: 'none' }));
+      if (S.feat.length > 1) svg.appendChild(mk('line', { x1: f0, y1: FY, x2: S.feat.at(-1), y2: FY, stroke: '#F96167', 'stroke-width': 2.5 }));
+      const fl = mk('text', { x: f0, y: FY - 14, fill: '#F96167', 'font-size': 10.5, 'font-weight': 700, 'font-family': 'monospace' });
+      fl.textContent = 'feature/export'; svg.appendChild(fl);
+      if (S.merged) {
+        const lf = S.feat.at(-1), mp = S.main.at(-1);
+        svg.appendChild(mk('path', { d: `M ${lf} ${FY} C ${lf + 30} ${FY}, ${mp - 30} ${MY}, ${mp} ${MY}`, stroke: '#F96167', 'stroke-width': 2.5, fill: 'none' }));
+      }
+    }
+    S.main.forEach((x, i) => svg.appendChild(mk('circle', { cx: x, cy: MY, r: 8, fill: (S.merged && i === S.main.length - 1) ? '#F96167' : '#CADCFC' })));
+    S.feat.forEach(x => svg.appendChild(mk('circle', { cx: x, cy: FY, r: 8, fill: '#F96167' })));
+
+    $('#bstat').innerHTML = `Branche courante : <b style="color:${S.on === 'main' ? '#CADCFC' : '#F96167'}">${S.on}</b>${S.merged ? ' · fusion effectuée ✓' : ''}`;
+    $('#b-branch').disabled = S.feat.length > 0;
+    $('#b-feat').disabled = !S.feat.length || S.merged;
+    $('#b-merge').disabled = !S.feat.length || S.merged;
+  };
+
+  const init = () => {
+    if (!$('#bsvg')) return;
+    $('#b-branch').addEventListener('click', () => { S.on = 'feature'; S.feat.push(Math.max(...S.main) + 70); draw(); });
+    $('#b-feat').addEventListener('click', () => { S.feat.push(Math.max(...S.feat) + 70); draw(); });
+    $('#b-merge').addEventListener('click', () => { S.main.push(Math.max(...S.feat) + 70); S.merged = true; S.on = 'main'; draw(); });
+    $('#b-reset').addEventListener('click', () => { S = { main: [70, 150], feat: [], merged: false, on: 'main' }; draw(); });
+    draw();
+
+    CodeBlock.mount('#c-branchcmd', [
+      '$ git branch                     # lister les branches',
+      '$ git switch -c feature/export   # créer et basculer',
+      '$ git switch main                # revenir sur main',
+      '$ git merge feature/export       # fusionner dans main',
+      '$ git branch -d feature/export   # supprimer après fusion',
+      '$ git push -u origin feature/export',
+    ], 'branches');
+
+    CodeBlock.mount('#c-conflict', [
+      '<<<<<<< HEAD',
+      'Le chiffre d\'affaires est de 1,2 M€.',
+      '=======',
+      'Le chiffre d\'affaires atteint 1 200 000 euros.',
+      '>>>>>>> feature/relecture',
+    ], 'rapport.md — en conflit');
+  };
+  return { init };
+})();
+
+/* ───────── Module : Accordion ─────────
+   Générique + accessible (aria-expanded / aria-controls). */
+const Accordion = (() => {
+  const build = (sel, items) => {
+    const host = document.querySelector(sel);
+    if (!host) return;
+    items.forEach(([title, body], i) => {
+      const id = `${sel.slice(1)}-p${i}`;
+      const wrap = document.createElement('div');
+      wrap.className = 'acc__item';
+      wrap.innerHTML = `
+        <button class="acc__btn" type="button" aria-expanded="${i === 0}" aria-controls="${id}">
+          <span class="acc__n">${i + 1}</span>${title}
+          <span class="acc__chev" aria-hidden="true">▾</span>
+        </button>
+        <div class="acc__panel${i === 0 ? ' open' : ''}" id="${id}">${body}</div>`;
+      const btn = wrap.querySelector('.acc__btn');
+      const panel = wrap.querySelector('.acc__panel');
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        panel.classList.toggle('open', !open);
+      });
+      host.appendChild(wrap);
+    });
+  };
+
+  const init = () => {
+    build('#acc-conflict', [
+      ['Ouvrir le fichier', 'VS Code affiche les deux versions et propose des boutons de choix. Aucun outil externe n\'est nécessaire.'],
+      ['Choisir', 'Garder l\'une, l\'autre, ou écrire une troisième version. Supprimer les marqueurs <code>&lt;&lt;&lt;</code>, <code>===</code>, <code>&gt;&gt;&gt;</code>.'],
+      ['Marquer comme résolu', '<code>git add &lt;fichier&gt;</code> signale à Git que le conflit est arbitré.'],
+      ['Finaliser', '<code>git commit</code> termine la fusion. C\'est fini.'],
+    ]);
+    build('#acc-pr', [
+      ['Créer une branche', '<code>git switch -c feature/ma-tache</code> — une branche par tâche, toujours.'],
+      ['Commiter et pousser', '<code>git push -u origin feature/ma-tache</code> — le <code>-u</code> lie la branche locale à la distante.'],
+      ['Ouvrir la PR', 'Sur GitHub : bouton « Compare &amp; pull request ». Décrivez le <em>pourquoi</em>, pas le comment.'],
+      ['Faire relire', 'Un collègue commente ligne par ligne, demande des changements. C\'est un dialogue, pas un jugement.'],
+      ['Corriger', 'De nouveaux commits sur la même branche mettent la PR à jour automatiquement.'],
+      ['Fusionner', '« Merge pull request » → puis supprimer la branche. La PR reste comme trace de la décision.'],
+    ]);
+  };
+  return { init };
+})();
+
+/* ───────── Module : Securite (deck slides 24-25) ───────── */
+const Securite = (() => {
+  const init = () => {
+    CodeBlock.mount('#c-ssh', [
+      '# 1. Générer la paire de clés',
+      '$ ssh-keygen -t ed25519 -C "vous@exemple.fr"', '',
+      '# 2. Copier la clé PUBLIQUE',
+      '#    macOS  : pbcopy < ~/.ssh/id_ed25519.pub',
+      '#    Windows: clip < ~/.ssh/id_ed25519.pub', '',
+      '# 3. GitHub → Settings → SSH keys → New SSH key',
+      '$ ssh -T git@github.com   # tester',
+    ], 'SSH');
+    CodeBlock.mount('#c-secret', [
+      '# 1. .env dans .gitignore, dès le jour 1',
+      '$ echo ".env" >> .gitignore', '',
+      '# 2. Fournir un modèle sans valeurs',
+      '$ cp .env .env.example   # puis vider', '',
+      '# 3. Vérifier AVANT de commiter',
+      '$ git diff --staged',
+    ], 'les bons réflexes');
+  };
+  return { init };
+})();
+
+/* ───────── Module : Eco (deck slide 27) ───────── */
+const Eco = (() => {
+  const DATA = [
+    ['Actions', 'L\'automatisation (CI/CD). À chaque push : lancer les tests, vérifier le style, déployer. Défini dans un fichier YAML.'],
+    ['Pages', 'Publier un site statique gratuitement depuis un dépôt. Idéal pour une documentation ou un portfolio.'],
+    ['Copilot', 'L\'assistant IA intégré à l\'éditeur. Suggère du code, explique l\'existant, aide à la revue.'],
+    ['Codespaces', 'Un environnement de développement complet dans le navigateur. Zéro installation locale.'],
+    ['Dependabot', 'Surveille les dépendances et ouvre automatiquement une PR quand une faille est publiée.'],
+    ['CLI (gh)', 'GitHub en ligne de commande : créer une PR, lister les issues, sans quitter le terminal.'],
+  ];
+  const TOOLS = [
+    ['Issues', 'Le suivi des demandes : bug, évolution, question. Assignable, étiquetable, référençable depuis un commit (« Fixes #42 »).'],
+    ['Pull Requests', 'La revue de code : commentaires ligne par ligne, approbation obligatoire, checks automatiques avant fusion.'],
+    ['Projects', 'Le tableau kanban intégré. Relie Issues et PR à des colonnes : À faire / En cours / Terminé.'],
+    ['Discussions', 'Les échanges non liés à une tâche : questions ouvertes, annonces, décisions d\'architecture.'],
+    ['Wiki &amp; README', 'La documentation. Le README.md s\'affiche en page d\'accueil du dépôt : c\'est votre vitrine.'],
+    ['Releases', 'Les versions publiées, avec numéro (tag), notes de version et fichiers téléchargeables.'],
+  ];
+  const fill = (sel, data) => {
+    const host = document.querySelector(sel);
+    if (!host) return;
+    data.forEach(([t, p], i) => {
+      const c = document.createElement('article');
+      c.className = 'card'; c.dataset.anim = 'up';
+      c.style.setProperty('--d', `${(i % 3) * 80}ms`);
+      c.innerHTML = `<h3>${t}</h3><p>${p}</p>`;
+      host.appendChild(c);
+    });
+  };
+  const init = () => { fill('#eco', DATA); fill('#ghtools', TOOLS); };
+  return { init };
+})();
+
+/* ───────── Module : Reference (deck slides 28-30) ───────── */
+const Reference = (() => {
+  const SURVIE = [
+    ["J'ai commité sur main par erreur", 'git switch -c ma-branche puis reset main'],
+    ['Je veux annuler mon dernier commit', 'git reset --soft HEAD~1   (garde les modifs)'],
+    ['Mon push est refusé (rejected)', 'git pull --rebase puis git push'],
+    ['Je veux revenir à un état antérieur', 'git revert <hash>   (crée un commit inverse)'],
+    ["J'ai tout cassé, je veux repartir propre", 'git stash puis git switch main'],
+    ['Où sont passés mes commits ?', 'git reflog   (l\'historique de vos actions)'],
+  ];
+  const CHEAT = [
+    ['Démarrer', '#1E2761', ['git init', 'git clone <url>', 'git config --global user.name ".."', 'git config --global user.email ".."']],
+    ['Le quotidien', '#F96167', ['git status', 'git add <fichier> | git add .', 'git commit -m "msg"', 'git push | git pull']],
+    ['Observer', '#3D4A8C', ['git diff | git diff --staged', 'git log --oneline --graph --all', 'git show <hash>', 'git blame <fichier>']],
+    ['Branches', '#2A3574', ['git branch', 'git switch -c <nom>', 'git merge <branche>', 'git branch -d <nom>']],
+    ['Corriger', '#2DA44E', ['git restore <fichier>', 'git restore --staged <f>', 'git commit --amend', 'git revert <hash>']],
+    ['Filet de sécurité', '#4A6FA5', ['git stash | git stash pop', 'git reflog', 'git merge --abort', 'git reset --soft HEAD~1']],
+  ];
+  const CHECK = [
+    'Installer et configurer Git sur Mac comme sur Windows',
+    'Créer ou cloner un dépôt, et comprendre les 3 zones',
+    'Enchaîner pull → add → commit → push sans hésiter',
+    'Travailler en branche et résoudre un conflit',
+    'Ouvrir une Pull Request et participer à une revue',
+    "S'authentifier proprement et protéger vos secrets",
+  ];
+
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const init = () => {
+    const sv = $('#survie');
+    if (sv) SURVIE.forEach(([q, a]) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${q}</td><td><code>${esc(a)}</code></td>`;
+      sv.appendChild(tr);
+    });
+
+    const ch = $('#cheat');
+    if (ch) CHEAT.forEach(([t, color, lines]) => {
+      const col = document.createElement('div');
+      col.className = 'cheat__col';
+      col.innerHTML = `<div class="cheat__h" style="background:${color}">${t}</div>
+        <div class="cheat__b">${lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>`;
+      ch.appendChild(col);
+    });
+
+    const cl = $('#checklist');
+    if (!cl) return;
+    const state = {};
+    const render = () => {
+      cl.innerHTML = '';
+      const done = Object.values(state).filter(Boolean).length;
+      const head = document.createElement('div');
+      head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem';
+      head.innerHTML = `<h3 style="font-size:1rem">Suis-je autonome ?</h3>
+        <span class="ck__count" style="color:${done === CHECK.length ? 'var(--green)' : ''}">${done}/${CHECK.length}</span>`;
+      cl.appendChild(head);
+      CHECK.forEach((t, i) => {
+        const d = document.createElement('div');
+        d.className = `ck${state[i] ? ' on' : ''}`;
+        d.setAttribute('role', 'checkbox');
+        d.setAttribute('aria-checked', String(!!state[i]));
+        d.tabIndex = 0;
+        d.innerHTML = `<div class="ck__box">${state[i] ? '✓' : ''}</div><div class="ck__l">${t}</div>`;
+        const toggle = () => { state[i] = !state[i]; render(); };
+        d.addEventListener('click', toggle);
+        d.addEventListener('keydown', e => {
+          if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+        });
+        cl.appendChild(d);
+      });
+    };
+    render();
+  };
+  return { init };
+})();
+
 /* ───────── Bootstrap ─────────
    Ordre important : les modules qui INJECTENT du [data-anim]
-   (Cards, Quotes) doivent tourner avant Reveal, sinon l'IO
-   ne les observerait pas. */
+   (Cards, Quotes, Install, Eco…) doivent tourner avant Reveal,
+   sinon l'IO ne les observerait pas. */
 const boot = () => {
   HeroTerm.init();
   Zones.init();
   Cards.init();      // injecte des [data-anim]
   Quotes.init();     // injecte des [data-anim]
+  Install.init();    // injecte des [data-anim]
+  Depot.init();
+  Branches.init();
+  Accordion.init();
+  Securite.init();
+  Eco.init();        // injecte des [data-anim]
+  Reference.init();
   Timeline.init();
   Terminal.init();
   Reveal.init();     // ← après les injections
