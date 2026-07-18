@@ -834,12 +834,58 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
 
       <h3 style="margin-top:2.4rem" data-anim="up">.gitignore — dès le premier jour</h3>
       <p class="lede" style="font-size:.94rem" data-anim="up">
-        Il liste ce que Git doit ignorer : fichiers temporaires, dépendances, secrets, gros binaires.
-        <code style="font-family:var(--mono);font-size:.84rem">.DS_Store</code> et
-        <code style="font-family:var(--mono);font-size:.84rem">Thumbs.db</code> sont les deux
-        pollueurs classiques des équipes mixtes. GitHub propose des modèles prêts à l'emploi.
+        C'est un simple fichier texte, nommé exactement <code style="font-family:var(--mono);font-size:.84rem">.gitignore</code>
+        (avec le point au début), placé à la racine du dépôt. Il liste ce que Git doit <b>ignorer</b> :
+        fichiers temporaires, dépendances, secrets, gros binaires. On le crée le premier jour, car un fichier
+        déjà commité reste dans l'historique même si on l'ignore ensuite.
       </p>
-      <div id="c-ignore" data-anim="up"></div>
+
+      <div class="card" data-anim="up" style="margin-bottom:1.3rem;background:rgba(249,97,103,.08);border:1px solid rgba(249,97,103,.28)">
+        <p style="font-size:.9rem;color:var(--ink);line-height:1.62">
+          <b style="color:var(--coral-d)">Le piège des options GitHub —</b> à la création d'un dépôt, le menu
+          <b>« Add .gitignore »</b> propose des modèles classés <b>par langage / technologie</b>
+          (Node, Python, VisualStudio, Unity…), <b>pas par système d'exploitation</b>. Il n'y a donc
+          <b>ni « Mac » ni « Windows »</b> dans cette liste : ces fichiers-là
+          (<code style="font-family:var(--mono);font-size:.82rem">.DS_Store</code>,
+          <code style="font-family:var(--mono);font-size:.82rem">Thumbs.db</code>) relèvent des modèles
+          « Global », qu'on gère séparément — voir la carte <b>n°2</b> ci-dessous.
+        </p>
+      </div>
+
+      <div class="duo">
+        <div data-anim="up">
+          <h3 style="font-size:1rem;margin-bottom:.5rem">1 — Le projet : choisir selon la techno</h3>
+          <p style="font-size:.87rem;color:var(--grey);margin-bottom:.7rem">
+            Dans le menu GitHub, prenez le modèle qui correspond à votre <b>projet</b> :
+            <code style="font-size:.82rem">Node</code> pour du JavaScript,
+            <code style="font-size:.82rem">Python</code>, <code style="font-size:.82rem">VisualStudio</code>, etc.
+            Il ignore les dépendances et fichiers générés propres à cette techno.
+          </p>
+          <div id="c-ignore"></div>
+        </div>
+        <div data-anim="up" style="--d:90ms">
+          <h3 style="font-size:1rem;margin-bottom:.5rem">2 — La machine : régler Mac / Windows une fois</h3>
+          <p style="font-size:.87rem;color:var(--grey);margin-bottom:.7rem">
+            Plutôt que de répéter les lignes OS dans chaque projet, configurez un
+            <b>.gitignore global</b> valable pour <b>tous</b> vos dépôts. À faire une seule fois par machine,
+            puis on n'y pense plus.
+          </p>
+          <div id="c-ignore-global"></div>
+        </div>
+      </div>
+
+      <div class="tip" data-anim="up" style="margin-top:1.2rem">
+        <div class="tip__ico" aria-hidden="true">i</div>
+        <div class="tip__t">
+          <b>Comment créer le fichier concrètement</b>
+          Le nom commence par un point, ce qui déroute les explorateurs de fichiers.
+          Le plus simple : le créer depuis VS Code (Nouveau fichier → <code>.gitignore</code>) ou en ligne de commande
+          (<code>touch .gitignore</code> sur Mac, <code>type nul &gt; .gitignore</code> sur Windows).
+          Pour le contenu, ne partez pas de zéro : copiez le modèle de votre techno depuis
+          <code>github.com/github/gitignore</code> (dossier racine = langages, dossier <code>Global/</code> = OS et éditeurs),
+          ou générez-le sur mesure via <code>gitignore.io</code> (redirige vers l'outil Toptal) en cochant votre OS + langage.
+        </div>
+      </div>
 
       <h3 style="margin-top:2.4rem" data-anim="up">Le cycle de vie d'un fichier</h3>
       <div class="lifecycle" data-anim="up">
@@ -1968,9 +2014,24 @@ const Depot = (() => {
       '# Le remote « origin » est déjà configuré (selon l\'URL choisie).',
     ], 'clone');
     CodeBlock.mount('#c-ignore', [
-      '.DS_Store        # macOS', 'Thumbs.db        # Windows',
-      'node_modules/    # dépendances', '.env             # secrets !',
-    ], '.gitignore');
+      '# Dépendances (jamais versionnées)',
+      'node_modules/', 'venv/', '',
+      '# Fichiers générés / build',
+      'dist/', 'build/', '*.log', '',
+      '# Secrets — le plus important !',
+      '.env', '.env.local',
+    ], '.gitignore (projet)');
+    CodeBlock.mount('#c-ignore-global', [
+      '# 1. Créer le fichier global',
+      '$ touch ~/.gitignore_global', '',
+      '# 2. Dire à Git de l\'utiliser partout',
+      '$ git config --global core.excludesFile \\',
+      '    ~/.gitignore_global', '',
+      '# 3. Y mettre les fichiers OS',
+      '.DS_Store        # macOS',
+      'Thumbs.db        # Windows',
+      'Desktop.ini      # Windows',
+    ], '.gitignore global (machine)');
     CodeBlock.mount('#c-observe', [
       '$ git status        # où en suis-je ? (le réflexe)',
       '$ git diff          # ce que j\'ai modifié, ligne à ligne',
