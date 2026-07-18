@@ -1051,23 +1051,40 @@ h3{font-family:var(--serif);font-size:var(--fs-h3);font-weight:700;color:var(--n
         dont l'erreur ne se rattrape pas avec <code>git reset</code>.
       </p>
 
-      <h3 style="margin-top:2rem" data-anim="up">S'authentifier : HTTPS ou SSH</h3>
+      <h3 style="margin-top:2rem" data-anim="up">S'authentifier : SSH par défaut</h3>
       <p class="lede" style="font-size:.93rem" data-anim="up">
-        Le mot de passe GitHub n'est plus accepté depuis 2021. Deux options.
+        Le mot de passe GitHub n'est plus accepté depuis 2021. <b>SSH est la méthode par défaut</b>
+        de cette formation : on configure la clé une fois, puis chaque <code>git push</code> part sans
+        rien redemander. HTTPS + token reste une alternative valable (voir plus bas).
       </p>
       <div class="duo">
-        <div class="card dark" data-anim="up" style="background:rgba(202,220,252,.06)">
-          <h3 style="font-size:1rem;margin-bottom:.5rem">Option A — HTTPS + token</h3>
+        <div data-anim="up">
+          <h3 style="font-size:1rem;margin-bottom:.5rem">Recommandé — SSH</h3>
+          <div id="c-ssh"></div>
+        </div>
+        <div class="card dark" data-anim="up" style="--d:90ms;background:rgba(202,220,252,.06)">
+          <h3 style="font-size:1rem;margin-bottom:.5rem">Alternative — HTTPS + token</h3>
           <p style="font-size:.87rem;color:var(--ice);opacity:.85">
             · Settings → Developer settings → Personal access tokens<br /><br />
             · Token à durée limitée, droits minimaux (scope <code style="color:#7EE787">repo</code>)<br /><br />
             · Le coller comme mot de passe au premier push<br /><br />
-            · Stockage : Keychain (macOS) / Credential Manager (Windows) — automatique
+            · Stockage : Keychain (macOS) / Credential Manager (Windows) — automatique<br /><br />
+            · Repasser un dépôt SSH en HTTPS :<br />
+            <code style="font-size:.8rem">git remote set-url origin https://github.com/moi/mon-projet.git</code>
           </p>
         </div>
-        <div data-anim="up" style="--d:90ms">
-          <h3 style="font-size:1rem;margin-bottom:.5rem">Option B — SSH (recommandé à terme)</h3>
-          <div id="c-ssh"></div>
+      </div>
+
+      <div class="tip" data-anim="up">
+        <div class="tip__ico" aria-hidden="true">!</div>
+        <div class="tip__t">
+          <b>L'étape qu'on oublie toujours</b>
+          Générer la clé SSH ne suffit pas. Si le dépôt a été cloné (ou relié) en HTTPS,
+          <code>git push</code> continue de passer par HTTPS et réclame un login / token à chaque fois.
+          Il faut <b>basculer l'adresse du dépôt en SSH</b> :
+          <code>git remote set-url origin git@github.com:moi/mon-projet.git</code>, puis vérifier avec
+          <code>git remote -v</code> (l'URL doit commencer par <code>git@github.com:</code> et non
+          <code>https://</code>). Une seule fois par dépôt.
         </div>
       </div>
 
@@ -1940,13 +1957,15 @@ const Depot = (() => {
     CodeBlock.mount('#c-init', [
       '# 1. Aller dans le dossier', '$ cd ~/Documents/mon-projet', '',
       '# 2. Initialiser Git', '$ git init', '',
-      '# 3. Le relier à GitHub', '$ git remote add origin \\', '    https://github.com/moi/mon-projet.git',
+      '# 3. Le relier à GitHub en SSH (par défaut, voir chap. 6)', '$ git remote add origin \\', '    git@github.com:moi/mon-projet.git', '',
+      '#    ... ou en HTTPS si vous préférez le token', '$ git remote add origin \\', '    https://github.com/moi/mon-projet.git',
     ], 'init');
     CodeBlock.mount('#c-clone', [
-      '# 1. Copier l\'URL sur GitHub (bouton « Code »)', '',
-      '# 2. Cloner : télécharge tout l\'historique', '$ git clone https://github.com/org/projet.git', '',
+      '# 1. Copier l\'URL sur GitHub (bouton « Code » → onglet SSH)', '',
+      '# 2. Cloner en SSH : télécharge tout l\'historique', '$ git clone git@github.com:org/projet.git', '',
+      '#    ... ou en HTTPS si vous préférez le token', '$ git clone https://github.com/org/projet.git', '',
       '# 3. Entrer dans le dossier créé', '$ cd projet', '',
-      '# Le remote « origin » est déjà configuré.',
+      '# Le remote « origin » est déjà configuré (selon l\'URL choisie).',
     ], 'clone');
     CodeBlock.mount('#c-ignore', [
       '.DS_Store        # macOS', 'Thumbs.db        # Windows',
@@ -1978,7 +1997,9 @@ const Depot = (() => {
       '$ git add .               # tout le dossier courant',
       '$ git commit -m "Ajoute la synthèse du chapitre 2"', '',
       '# ─── Je partage ──────────────────────',
-      '$ git push                # envoi vers GitHub', '',
+      '$ git push                # envoi vers GitHub',
+      '#   ↳ passwordless seulement en SSH ; sinon login/token demandé',
+      '#   (voir chap. 6 : git remote set-url origin git@github.com:...)', '',
       '# ─── Je vérifie ──────────────────────',
       '$ git log --oneline -5    # mes 5 derniers commits',
     ], 'session type');
@@ -2110,7 +2131,11 @@ const Securite = (() => {
       '#    macOS  : pbcopy < ~/.ssh/id_ed25519.pub',
       '#    Windows: clip < ~/.ssh/id_ed25519.pub', '',
       '# 3. GitHub → Settings → SSH keys → New SSH key',
-      '$ ssh -T git@github.com   # tester',
+      '$ ssh -T git@github.com   # tester', '',
+      '# 4. Basculer le dépôt en SSH (sinon push reste en HTTPS)',
+      '$ git remote set-url origin \\',
+      '    git@github.com:moi/mon-projet.git',
+      '$ git remote -v           # vérifier : git@github.com...',
     ], 'SSH');
     CodeBlock.mount('#c-secret', [
       '# 1. .env dans .gitignore, dès le jour 1',
